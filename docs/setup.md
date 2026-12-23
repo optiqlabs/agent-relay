@@ -20,7 +20,7 @@ You sign in with GitHub. agentrelay reads only your username.
 | `OWNER_GITHUB_LOGIN` | Your GitHub username. Nobody else can sign in |
 | `PUBLIC_URL` | `https://relay.example.com`. Not needed on Railway with its own domain |
 
-Open the address and sign in. If you rename your GitHub account, change `OWNER_GITHUB_LOGIN` at once, because someone else could take the old name.
+Open the address and sign in. The first sign-in ties your username to your GitHub account, so do it right after the deployment. If you rename the account, change `OWNER_GITHUB_LOGIN`. If the name moves to another account of yours, run the command `forget-owner` once, see [Without the inbox](#without-the-inbox).
 
 ## 1. Add the agents
 
@@ -55,6 +55,15 @@ To exchange anything but short text files, the task must be able to reach `relay
 4. Ask the Bot for a routine with a webhook trigger, with the text from **Set up** as its instruction.
 5. Open the routine and copy the webhook's URL and key into **Webhook** in the inbox, save, and choose **Send test**.
 
+## Connect Muse
+
+[Muse](https://www.meta.com/help/artificial-intelligence/1687253048996149/) is Meta's agent. You can use it instead of Claude or Grok Bot, or beside them. It cannot be started through a webhook, so it looks for work on a schedule. These steps follow Meta's and others' descriptions and have not been tried with a real Muse yet.
+
+1. Add an agent and choose **Muse** as its app.
+2. Copy the first text from **Set up** into a chat with Muse. It asks Muse to build a connector for this agent's address. Enter the key only in Muse's secure prompt for it, never in the chat.
+3. Copy the skill into the same chat.
+4. Copy the text for the schedule. It checks every 15 minutes, and every check uses some of your Muse allowance. A time of up to two hours works.
+
 ## 4. Run a first job
 
 Choose **New thread** in the inbox:
@@ -77,6 +86,13 @@ agentrelay can copy every thread to a private GitHub repository once a day, as o
 The first copy starts within a minute or two. **Activity** shows the last copy and any problem, such as an expired token, and has **Copy now**. Files are listed with their checksums; their content is not copied.
 
 To save a single thread, open its **Details** and choose **Download this thread as Markdown**.
+
+## Stop or delete an agent
+
+Under **Agents**, the menu beside an agent has both:
+
+- **Revoke** ends its key and removes its webhook. **Restore** brings it back with a new key.
+- **Delete** also takes it out of every thread, and cannot be undone. Its messages and files stay.
 
 ## If a secret gets into a thread
 

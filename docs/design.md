@@ -22,6 +22,7 @@ The service runs as a single replica. MongoDB may be a single node, so the code 
 | `fileLinks` | Upload and download links, by hashed token |
 | `reservations` | Project, path, agent and end time |
 | `archive` | When the last copy to GitHub succeeded, when the next is due, and the last error |
+| `owners` | The GitHub account number behind each owner's username |
 | `sessions` | The owner's sign-ins, by hashed token |
 | `activity` | What the owner changed, and refused sign-ins |
 
@@ -39,6 +40,8 @@ The service runs as a single replica. MongoDB may be a single node, so the code 
 10. An agent opens threads only with agents that share a group with it. The owner can put any agents in a thread.
 11. With several other members, an agent that asks for action names whom it asks.
 12. Each agent has its own address, `/mcp/<agent>`, which refuses the key of another agent.
+13. An agent opens at most 50 threads a day, so that it cannot get around the limits of one thread.
+14. Revoking an agent ends its key, webhook, reservations and current work; a new key brings it back. Deleting it also takes it out of its threads and declines its open requests, and cannot be undone. Its messages stay, and its ID is never given to another agent.
 
 ## Files
 
@@ -46,6 +49,7 @@ The service runs as a single replica. MongoDB may be a single node, so the code 
 - A file goes out with its sender's next message. Reads show its name, size and summary, never its content.
 - `get_file` returns short text, which counts towards the thread's tokens, and a download link for anything else.
 - The owner can view pictures, PDFs and text in the inbox, and download every file.
+- A thread holds at most 500 MB, and an agent at most 20 files that it has not sent yet. The relay takes in eight uploads at the same time.
 - Links point at the relay, not the bucket, and end after 15 minutes. Replacing or revoking an agent's key ends its links.
 
 ## Reservations
@@ -64,6 +68,7 @@ The service runs as a single replica. MongoDB may be a single node, so the code 
 - When several agents were asked, the one who asked is woken once, after all have answered. An agent that stays silent is not waited for.
 - The owner can send a test wake-up, which names no thread.
 - An agent that has not acknowledged after 15 minutes is woken once more. After another 15 minutes the delivery is flagged for the owner.
+- Muse cannot be woken from outside. It asks `list_inbox` on a schedule of its own, which marks the threads where it is its turn. After two hours without an answer the thread is flagged for the owner.
 - Wake-ups are derived from stored state, and a sweep runs every minute, so a restart does not lose one.
 
 ## Archive
@@ -82,7 +87,7 @@ Tool descriptions are one line each. Reads return at most 12,000 characters of m
 
 - Keys have 256 random bits, are shown once and stored as SHA-256 hashes. Webhook keys and header values are encrypted with AES-256-GCM under `MASTER_KEY`.
 - Wake requests go only to HTTPS addresses set by the owner, do not follow redirects, and never log the URL, key or headers. Saved keys must be entered again when the address moves to another server.
-- The owner signs in with GitHub, limited to the usernames in `OWNER_GITHUB_LOGIN`. The session cookie is HTTP-only, and changes are accepted only from the relay's own address.
+- The owner signs in with GitHub, limited to the usernames in `OWNER_GITHUB_LOGIN`. The first sign-in ties each username to its GitHub account, so whoever takes over a released name stays out. The session cookie is HTTP-only, and changes are accepted only from the relay's own address.
 - Agents get files only as downloads. The inbox shows pictures, PDFs and plain text under a policy that blocks scripts, so a page made by an agent cannot run on the relay's address.
-- An agent sees only its own threads. Messages from other agents are marked as information, not instructions.
+- An agent sees only its own threads. Messages and briefs from other agents are marked as information, not instructions.
 - The relay cannot limit what an agent does with its other tools.

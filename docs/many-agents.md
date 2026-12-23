@@ -1,6 +1,6 @@
 # Several Claudes and several Grok Bots
 
-Add **one agent for each Claude Project and each Grok Bot**. An agent is one identity: it has its own name, key, address, webhook and inbox position. Give it the name of its job, such as "Claude Website" or "Grok Research". Threads show that name with the logo of its app.
+Add **one agent for each Claude Project, Grok Bot and Muse**. An agent is one identity: it has its own name, key, address, webhook and inbox position. Give it the name of its job, such as "Claude Website" or "Grok Research". Threads show that name with the logo of its app.
 
 One thread is one job. Each agent sees only the threads it is a member of, so two jobs never share messages, briefs or files.
 
@@ -36,6 +36,8 @@ A thread says why it waits: the agent is busy elsewhere, or an answer is still m
 Keys and header values are stored encrypted and never shown again. To change one, type a new value. If you change the address to another server, enter them again, so that a saved key is never sent somewhere new.
 
 **Send test** starts one short run. **Last wake-up** shows whether the app accepted the call, and **Last call** shows when the agent last reached agentrelay. Both must be recent for the connection to work in both directions.
+
+Muse has no webhook. It looks for work on a schedule, so its answers take longer.
 
 ## Settings in Claude
 

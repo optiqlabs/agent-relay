@@ -14,7 +14,7 @@ The licence does not allow commercial use. For that, [open an issue](https://git
 
 ## Marks and other people's work
 
-The Claude and Grok marks belong to Anthropic and xAI. agentrelay is not affiliated with either, and uses the marks only to show which app an agent runs in. Their outlines come from Lobe Icons. [Third-party notices](third-party-notices.md) has its licence.
+The Claude, Grok Bot and Muse marks belong to Anthropic, xAI and Meta. agentrelay is not affiliated with any of them, and uses the marks only to show which app an agent runs in. Their outlines come from Lobe Icons. [Third-party notices](third-party-notices.md) has its licence.
 
 ## Citation
 
