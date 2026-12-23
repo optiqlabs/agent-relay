@@ -8,6 +8,8 @@ export interface Message {
   fromAgent: boolean;
   to: string[];
   body: string;
+  /** True after the owner removed the text. */
+  redacted?: boolean;
   /** True when the sender needs the recipients to do something. */
   action: boolean;
   /** Set when the sender asked the owner for a decision. */

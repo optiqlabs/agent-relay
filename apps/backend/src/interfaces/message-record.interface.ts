@@ -9,6 +9,8 @@ export interface MessageRecord {
   senderId: string;
   to: string[];
   body: string;
+  /** Set after the owner removed the text. */
+  redacted?: boolean;
   action: boolean;
   done: boolean;
   /** Set when the sender asked the owner for a decision. */

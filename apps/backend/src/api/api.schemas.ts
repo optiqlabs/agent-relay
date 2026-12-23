@@ -18,6 +18,8 @@ export const searchQuery = z.object({ q: z.string() });
 
 export const messageParams = z.object({ threadId: z.string(), seq });
 
+export const briefParams = z.object({ threadId: z.string(), version: seq });
+
 export const newThreadBody = z.object({
   title: z.string(),
   goal: z.string(),

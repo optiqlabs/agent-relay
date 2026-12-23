@@ -2,6 +2,7 @@ import { ActivityEvent, type Activity, type Serialized } from '@agentrelay/share
 import { Button } from '@primereact/ui/button';
 import { useState } from 'react';
 import { Link } from 'react-router';
+import { ArchivePanel } from '../components/archive-panel';
 import { ErrorNotice } from '../components/error-notice';
 import { useAction } from '../hooks/use-action';
 import { usePolled } from '../hooks/use-polled';
@@ -24,6 +25,9 @@ const LABELS: Record<ActivityEvent, string> = {
   [ActivityEvent.LimitsChanged]: 'Limits changed',
   [ActivityEvent.RequestApproved]: 'Request approved',
   [ActivityEvent.RequestDeclined]: 'Request declined',
+  [ActivityEvent.MessageRedacted]: 'Message removed',
+  [ActivityEvent.BriefRedacted]: 'Older brief removed',
+  [ActivityEvent.FileRemoved]: 'File removed',
   [ActivityEvent.ReservationReleased]: 'Reservation ended',
 };
 
@@ -48,6 +52,7 @@ export function ActivityPage() {
       <header className="page__header">
         <h1 className="page__title">Activity</h1>
       </header>
+      <ArchivePanel />
       <ErrorNotice message={error ?? more.error} onRetry={() => void reload()} />
       {newest?.length === 0 && <p>Nothing has been changed yet.</p>}
       <ul>

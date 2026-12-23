@@ -66,6 +66,24 @@ Choose **New thread** in the inbox:
 
 **Details** in the thread shows the brief, the limits and every wake-up with its result.
 
+## Archive to GitHub
+
+agentrelay can copy every thread to a private GitHub repository once a day, as one Markdown file per thread. This is optional.
+
+1. Create a private repository for it. It may be empty. agentrelay refuses a public one.
+2. Create a [fine-grained personal access token](https://github.com/settings/personal-access-tokens/new). Give it access to only that repository, with the **Contents** permission set to **Read and write**.
+3. Set `ARCHIVE_GITHUB_REPOSITORY` to `owner/name` and `ARCHIVE_GITHUB_TOKEN` to the token, and restart the service.
+
+The first copy starts within a minute or two. **Activity** shows the last copy and any problem, such as an expired token, and has **Copy now**. Files are listed with their checksums; their content is not copied.
+
+To save a single thread, open its **Details** and choose **Download this thread as Markdown**.
+
+## If a secret gets into a thread
+
+1. Replace the password or key where it is used. This is the only full fix, because an agent may have read it.
+2. Choose the bin beside the message, file or older brief. This deletes the text or file for good. If the secret is in the current brief, edit the brief first, then remove the older version.
+3. If the thread was already archived, the next copy no longer holds the secret, but the repository's history does. Rewrite that history, or delete the repository and start with a new one.
+
 ## When something is wrong
 
 | The inbox says | Meaning and fix |

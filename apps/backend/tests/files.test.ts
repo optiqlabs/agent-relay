@@ -178,13 +178,17 @@ describe('files of the owner', () => {
     const message = { body: 'Plan', to: ['grok'], action: false, idempotencyKey: 'plan' };
     await owner('POST', `${path}/messages`, message);
     expect((await detail()).files).toMatchObject([{ id: waiting?.id, seq: 1 }]);
-    expect((await owner('DELETE', `/api/files/${waiting?.id}`)).status).toBe(404);
 
     const redirect = await owner('GET', `/api/files/${waiting?.id}`);
     expect(redirect.status).toBe(302);
     const downloaded = await app.request(redirect.headers.get('location') ?? '');
     expect(await downloaded.text()).toBe('plan');
     expect((await app.request(`/api/files/${waiting?.id}`)).status).toBe(401);
+
+    expect((await owner('DELETE', `/api/files/${waiting?.id}`)).status).toBe(204);
+    expect((await owner('DELETE', `/api/files/${waiting?.id}`)).status).toBe(404);
+    expect(store.contents.has(waiting?.id ?? '')).toBe(false);
+    expect((await app.request(redirect.headers.get('location') ?? '')).status).toBe(404);
   });
 });
 

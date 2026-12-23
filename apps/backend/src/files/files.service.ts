@@ -7,7 +7,6 @@ import {
   MAX_FILE_NAME_LENGTH,
   MAX_FILE_SUMMARY_LENGTH,
 } from '../constants/limits.js';
-import { OWNER_ID } from '../constants/owner.js';
 import { files } from '../database/collections.js';
 import { RelayError } from '../errors/relay.error.js';
 import type { Actor } from '../interfaces/actor.interface.js';
@@ -114,19 +113,6 @@ export async function listThreadFiles(db: Db, threadId: string): Promise<ThreadF
     ...(record.seq !== undefined && { seq: record.seq }),
     createdAt: record.createdAt,
   }));
-}
-
-/** The owner takes back a file that was not sent yet. */
-export async function removeWaitingFile(db: Db, store: FileStore, fileId: string): Promise<void> {
-  const { deletedCount } = await files(db).deleteOne({
-    _id: fileId,
-    senderId: OWNER_ID,
-    seq: { $exists: false },
-  });
-  if (deletedCount === 0) {
-    throw new RelayError(ErrorCode.NotFound, 'This file was already sent or removed');
-  }
-  await store.remove(fileId);
 }
 
 /** Loads a file the actor may read: one in a thread it can see. */

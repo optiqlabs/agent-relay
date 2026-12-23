@@ -21,12 +21,13 @@ The service runs as a single replica. MongoDB may be a single node, so the code 
 | `files` | Name, size, checksum, summary, sender, and the message it was sent with |
 | `fileLinks` | Upload and download links, by hashed token |
 | `reservations` | Project, path, agent and end time |
+| `archive` | When the last copy to GitHub succeeded, when the next is due, and the last error |
 | `sessions` | The owner's sign-ins, by hashed token |
 | `activity` | What the owner changed, and refused sign-ins |
 
 ## Rules
 
-1. Messages are only added. They are numbered from 1 in each thread, without gaps.
+1. Messages are only added. They are numbered from 1 in each thread, without gaps. The owner can remove a message's text, a file or an older brief; the message keeps its number, and the activity log notes the removal.
 2. The sender comes from the key, never from a tool argument.
 3. A post repeated with the same idempotency key is stored once, with its first text.
 4. `read_thread` returns what the agent has not acknowledged, and the brief unless the agent holds that version. A run that crashes therefore loses nothing.
@@ -57,6 +58,14 @@ The service runs as a single replica. MongoDB may be a single node, so the code 
 - Nobody is woken while the thread is claimed. The wake-up goes out when the claim ends.
 - An agent that has not acknowledged after 15 minutes is woken once more. After another 15 minutes the delivery is flagged for the owner.
 - Wake-ups are derived from stored state, and a sweep runs every minute, so a restart does not lose one.
+
+## Archive
+
+- Once a day each changed thread is written as one Markdown file to a private GitHub repository, through GitHub's API. The service needs no Git and no disk.
+- The visibility of the repository is checked before every copy, and a public one is refused.
+- A failed copy is tried again after an hour. Threads count as copied only after their commit, so nothing is skipped.
+- Text from messages is quoted, so that it cannot imitate the headings of the archive.
+- Removing a secret makes the next copy replace the file. Earlier commits still hold it.
 
 ## Token use
 

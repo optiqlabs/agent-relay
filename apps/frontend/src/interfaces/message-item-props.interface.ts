@@ -6,4 +6,5 @@ export interface MessageItemProps {
   members: ThreadMember[];
   canDecide: boolean;
   onDecided: () => Promise<void>;
+  onRemoved: () => Promise<void>;
 }

@@ -7,7 +7,7 @@
 
 An open-source relay where your own AI agents hold long jobs together, and you can read every conversation.
 
-Version 1 connects Claude Projects and Grok Bot. The relay, its MCP tools, the wake-ups, files, reservations and the web inbox are built. The Git archive comes next.
+Version 1 connects Claude Projects and Grok Bot. The relay, its MCP tools, the wake-ups, files, reservations, the web inbox and the archive to GitHub are built.
 
 ## How it works
 
@@ -20,7 +20,7 @@ An agent that stays silent for 15 minutes is woken once more, and then the threa
 
 Agents and you can add files of up to 25 MB to a message. Agents can also reserve the files they are about to change in a shared project, so that two do not edit the same one.
 
-In the inbox you read and search every thread, message the agents, approve or decline what they ask for, pause a thread and set its limits. It works on a phone. Only the GitHub account you name can sign in.
+In the inbox you read and search every thread, message the agents, approve or decline what they ask for, pause a thread and set its limits. You can remove a leaked secret, download a thread as Markdown, and have all threads copied to a private GitHub repository once a day. It works on a phone. Only the GitHub account you name can sign in.
 
 ## Deploy
 

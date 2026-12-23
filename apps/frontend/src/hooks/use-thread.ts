@@ -57,12 +57,19 @@ export function useThread(threadId: string) {
     });
   }
 
+  /** Reads everything again after the owner removed something. */
+  async function refresh(): Promise<void> {
+    setOlder(undefined);
+    await reload();
+  }
+
   return {
     detail: data?.detail,
     messages,
     hasMore: older?.hasMore ?? data?.page.hasMore ?? false,
     error,
     reload,
+    refresh,
     loadOlder,
   };
 }

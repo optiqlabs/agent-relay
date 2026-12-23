@@ -9,6 +9,7 @@ export { ThreadStatus } from './enums/thread-status.enum.js';
 export type { Activity } from './interfaces/activity.interface.js';
 export type { AgentKey } from './interfaces/agent-key.interface.js';
 export type { Agent } from './interfaces/agent.interface.js';
+export type { ArchiveStatus } from './interfaces/archive-status.interface.js';
 export type { BriefVersion } from './interfaces/brief-version.interface.js';
 export type { Brief } from './interfaces/brief.interface.js';
 export type { FileInfo } from './interfaces/file-info.interface.js';

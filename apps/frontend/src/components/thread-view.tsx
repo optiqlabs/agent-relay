@@ -18,7 +18,7 @@ import './thread-view.css';
 const NEAR_END_PX = 500;
 
 export function ThreadView({ threadId }: { threadId: string }) {
-  const { detail, messages, hasMore, error, reload, loadOlder } = useThread(threadId);
+  const { detail, messages, hasMore, error, reload, refresh, loadOlder } = useThread(threadId);
   const [showDetails, setShowDetails] = useState(false);
   const { busy, error: actionError, run } = useAction();
   const end = useRef<HTMLDivElement>(null);
@@ -113,6 +113,7 @@ export function ThreadView({ threadId }: { threadId: string }) {
               members={members}
               canDecide={status !== ThreadStatus.Done}
               onDecided={reload}
+              onRemoved={refresh}
             />
           ))}
         </ol>
@@ -133,7 +134,12 @@ export function ThreadView({ threadId }: { threadId: string }) {
         />
       )}
       {showDetails && (
-        <ThreadDetails detail={detail} onChanged={reload} onClose={() => setShowDetails(false)} />
+        <ThreadDetails
+          detail={detail}
+          onChanged={reload}
+          onRemoved={refresh}
+          onClose={() => setShowDetails(false)}
+        />
       )}
     </section>
   );

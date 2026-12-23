@@ -4,15 +4,17 @@ import { listActivity } from '../activity/activity.service.js';
 import { MAX_REQUEST_BYTES } from '../constants/limits.js';
 import { OWNER } from '../constants/owner.js';
 import { createDownloadLink } from '../files/file-links.service.js';
-import { removeWaitingFile, requireFile, requireFileStore } from '../files/files.service.js';
+import { requireFile, requireFileStore } from '../files/files.service.js';
 import type { AppDependencies } from '../interfaces/app-dependencies.interface.js';
 import type { AppEnvironment } from '../interfaces/app-environment.interface.js';
+import { removeFile } from '../redaction/redaction.service.js';
 import { search } from '../search/search.service.js';
 import { agentRoutes } from './agents.routes.js';
 import { handleApiError } from './api.errors.js';
 import { requireOwner, requireSameOrigin } from './api.guards.js';
 import * as schemas from './api.schemas.js';
 import { check } from './api.validation.js';
+import { archiveRoutes } from './archive.routes.js';
 import { reservationRoutes } from './reservations.routes.js';
 import { sessionRoutes } from './session.routes.js';
 import { threadRoutes } from './threads.routes.js';
@@ -32,6 +34,7 @@ export function apiRoutes(deps: AppDependencies): Hono<AppEnvironment> {
   app.use(requireOwner(deps));
   app.route('/threads', threadRoutes(deps));
   app.route('/agents', agentRoutes(deps));
+  app.route('/archive', archiveRoutes(deps));
   app.route('/reservations', reservationRoutes(deps));
 
   app.get('/search', async (c) => {
@@ -45,7 +48,7 @@ export function apiRoutes(deps: AppDependencies): Hono<AppEnvironment> {
   });
 
   app.delete('/files/:fileId', async (c) => {
-    await removeWaitingFile(deps.db, requireFileStore(deps), c.req.param('fileId'));
+    await removeFile(deps.db, requireFileStore(deps), c.req.param('fileId'));
     return c.body(null, 204);
   });
 

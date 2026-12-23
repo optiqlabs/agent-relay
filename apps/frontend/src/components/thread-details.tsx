@@ -3,13 +3,14 @@ import type { UseDrawerChangeEvent } from '@primereact/types/headless/drawer';
 import { Button } from '@primereact/ui/button';
 import { Drawer } from '@primereact/ui/drawer';
 import type { ThreadDetailsProps } from '../interfaces/thread-details-props.interface';
+import { exportAddress } from '../services/threads.service';
 import { BriefSection } from './brief-section';
 import { FilesSection } from './files-section';
 import { LimitsSection } from './limits-section';
 import { WakeLog } from './wake-log';
 import './thread-details.css';
 
-export function ThreadDetails({ detail, onChanged, onClose }: ThreadDetailsProps) {
+export function ThreadDetails({ detail, onChanged, onRemoved, onClose }: ThreadDetailsProps) {
   return (
     <Drawer.Root
       open
@@ -36,8 +37,12 @@ export function ThreadDetails({ detail, onChanged, onClose }: ThreadDetailsProps
             <div className="details">
               <BriefSection threadId={detail.threadId} brief={detail.brief} onChanged={onChanged} />
               <LimitsSection detail={detail} onChanged={onChanged} />
-              <FilesSection files={detail.files} />
+              <FilesSection files={detail.files} onChanged={onRemoved} />
               <WakeLog wakeUps={detail.wakeUps} />
+              <section className="details__section">
+                <h2 className="details__title">Copy</h2>
+                <a href={exportAddress(detail.threadId)}>Download this thread as Markdown</a>
+              </section>
             </div>
           </Drawer.Content>
         </Drawer.Popup>

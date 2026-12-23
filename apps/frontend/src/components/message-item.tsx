@@ -1,10 +1,12 @@
 import { ApprovalStatus, ReceiptStatus, type ThreadMember } from '@agentrelay/shared';
 import type { MessageItemProps } from '../interfaces/message-item-props.interface';
+import { removeMessage } from '../services/threads.service';
 import { joinNames } from '../utils/list.util';
 import { fullTime, shortTime } from '../utils/time.util';
 import { DecisionForm } from './decision-form';
 import { FileLink } from './file-link';
 import { ReceiptRings } from './receipt-rings';
+import { RemoveButton } from './remove-button';
 import './message-item.css';
 
 const DECIDED: Record<ApprovalStatus, string> = {
@@ -14,8 +16,8 @@ const DECIDED: Record<ApprovalStatus, string> = {
 };
 
 export function MessageItem(props: MessageItemProps) {
-  const { threadId, message, members, canDecide, onDecided } = props;
-  const { seq, from, fromAgent, to, body, approval, files, createdAt } = message;
+  const { threadId, message, members, canDecide, onDecided, onRemoved } = props;
+  const { seq, from, fromAgent, to, body, redacted, approval, files, createdAt } = message;
   const recipients = members.filter(({ id }) => to.includes(id));
 
   return (
@@ -26,8 +28,19 @@ export function MessageItem(props: MessageItemProps) {
         <time className="quiet" dateTime={createdAt} title={fullTime(createdAt)}>
           {shortTime(createdAt)}
         </time>
+        {!redacted && (
+          <RemoveButton
+            label={`Remove the text of message ${seq}`}
+            title="Remove this message"
+            text="The text is deleted for good, for you and the agents. An agent may have read it already."
+            onRemove={async () => {
+              await removeMessage(threadId, seq);
+              await onRemoved();
+            }}
+          />
+        )}
       </p>
-      <p className="message__body pre">{body}</p>
+      <p className={`message__body pre${redacted ? ' quiet' : ''}`}>{body}</p>
       {files && (
         <ul>
           {files.map((file) => (

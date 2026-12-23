@@ -28,4 +28,8 @@ export interface ThreadRecord {
   lock?: ThreadLock;
   createdAt: Date;
   updatedAt: Date;
+  /** When the owner last removed something from it. */
+  redactedAt?: Date;
+  /** Changes up to this time are in the archive. */
+  archivedAt?: Date;
 }

@@ -1,0 +1,16 @@
+.archive {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.archive__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.archive__row .p-button {
+  flex: none;
+}

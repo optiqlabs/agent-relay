@@ -1,6 +1,7 @@
 import type { Collection, Db } from 'mongodb';
 import type { ActivityRecord } from '../interfaces/activity-record.interface.js';
 import type { AgentRecord } from '../interfaces/agent-record.interface.js';
+import type { ArchiveRecord } from '../interfaces/archive-record.interface.js';
 import type { BriefRecord } from '../interfaces/brief-record.interface.js';
 import type { CursorRecord } from '../interfaces/cursor-record.interface.js';
 import type { DeliveryRecord } from '../interfaces/delivery-record.interface.js';
@@ -22,4 +23,5 @@ export const files = (db: Db): Collection<FileRecord> => db.collection('files');
 export const fileLinks = (db: Db): Collection<FileLinkRecord> => db.collection('fileLinks');
 export const reservations = (db: Db): Collection<ReservationRecord> =>
   db.collection('reservations');
+export const archive = (db: Db): Collection<ArchiveRecord> => db.collection('archive');
 export const deliveries = (db: Db): Collection<DeliveryRecord> => db.collection('deliveries');

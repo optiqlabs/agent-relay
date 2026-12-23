@@ -1,7 +1,8 @@
 import { bucket, defineRailway, github, mongo, preserve, project, service } from 'railway/iac';
 
 /**
- * Everything agentrelay needs on Railway: one service built from the Dockerfile, MongoDB, and a bucket for files.
+ * Everything agentrelay needs on Railway: one service built from the Dockerfile, MongoDB,
+ * and a bucket for files.
  * Apply it to a new project of its own: resources missing from this file are planned for deletion.
  */
 export default defineRailway(() => {
@@ -28,6 +29,8 @@ export default defineRailway(() => {
       GITHUB_CLIENT_ID: preserve(),
       GITHUB_CLIENT_SECRET: preserve(),
       OWNER_GITHUB_LOGIN: preserve(),
+      ARCHIVE_GITHUB_REPOSITORY: preserve(),
+      ARCHIVE_GITHUB_TOKEN: preserve(),
     },
   });
 

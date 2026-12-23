@@ -1,5 +1,7 @@
 import { serve } from '@hono/node-server';
 import { createApp } from './app.js';
+import { startArchiveTimer } from './archive/archive-timer.js';
+import { ArchiveService } from './archive/archive.service.js';
 import { loadConfig } from './config/config.js';
 import { connect } from './database/database.js';
 import { createIndexes } from './database/indexes.js';
@@ -15,8 +17,17 @@ await createIndexes(db);
 const wakeDependencies = { db, masterKey: config.masterKey, fetch };
 const relay = new RelayService(wakeDependencies);
 const files = config.bucket && new BucketFileStore(config.bucket, fetch);
-const app = createApp({ db, config, relay, ...(files && { files }), fetch });
+const archive = config.archive && new ArchiveService(db, config.archive, fetch);
+const app = createApp({
+  db,
+  config,
+  relay,
+  ...(files && { files }),
+  ...(archive && { archive }),
+  fetch,
+});
 const stopSweeper = startSweeper(wakeDependencies);
+const stopArchiveTimer = archive && startArchiveTimer(archive);
 
 const server = serve({ fetch: app.fetch, port: config.port }, ({ port }) => {
   console.log(`agentrelay is listening on port ${port}`);
@@ -24,9 +35,9 @@ const server = serve({ fetch: app.fetch, port: config.port }, ({ port }) => {
 
 function shutDown(): void {
   stopSweeper();
+  stopArchiveTimer?.();
   server.close(() => {
-    void relay
-      .idle()
+    void Promise.all([relay.idle(), archive?.idle()])
       .then(() => client.close())
       .finally(() => process.exit(0));
   });

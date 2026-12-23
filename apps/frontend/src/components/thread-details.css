@@ -25,3 +25,10 @@
   padding: 10px 0;
   border-top: 1px solid var(--color-border);
 }
+
+.details__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}

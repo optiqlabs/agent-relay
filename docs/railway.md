@@ -46,5 +46,6 @@ A "Deploy on Railway" button needs a template published from a running project. 
 | `PRIMEREACT_KEY` | Your PrimeReact licence key, read when the image is built |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `OWNER_GITHUB_LOGIN` | The sign-in to the inbox. Set all three |
 | `S3_ENDPOINT`, `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | Taken from the bucket |
+| `ARCHIVE_GITHUB_REPOSITORY`, `ARCHIVE_GITHUB_TOKEN` | Optional, for the [archive](setup.md#archive-to-github). Set both |
 | `PUBLIC_URL` | Only for a custom domain, such as `https://relay.example.com` |
 | `MONGODB_DATABASE` | Optional, `agentrelay` by default |

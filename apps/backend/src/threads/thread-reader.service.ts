@@ -130,6 +130,7 @@ function toMessage(record: MessageRecord, files?: FileInfo[]): Message {
     fromAgent: record.senderType === ActorType.Agent,
     to: record.to,
     body: record.body,
+    ...(record.redacted && { redacted: true }),
     action: record.action,
     ...(record.approval && { approval: record.approval }),
     ...(files && { files }),

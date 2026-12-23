@@ -2,9 +2,12 @@ import { Hono } from 'hono';
 import { briefHistory, updateBrief } from '../briefs/briefs.service.js';
 import { OWNER, OWNER_ID } from '../constants/owner.js';
 import { advanceCursor } from '../cursors/cursors.service.js';
+import { loadThreadExport } from '../export/thread-export.service.js';
+import { markdownName, renderThread } from '../export/thread-markdown.js';
 import { createUploadLink } from '../files/file-links.service.js';
 import { listOwnerInbox } from '../inbox/inbox.service.js';
 import type { AppDependencies } from '../interfaces/app-dependencies.interface.js';
+import { redactBrief, redactMessage } from '../redaction/redaction.service.js';
 import { requireThread } from '../threads/thread-access.js';
 import { describeThread } from '../threads/thread-detail.service.js';
 import { setLimits } from '../threads/thread-limits.service.js';
@@ -60,6 +63,26 @@ export function threadRoutes(deps: AppDependencies): Hono {
     const { threadId, seq } = check(schemas.messageParams, c.req.param());
     const decision = await readJson(c, schemas.decisionBody);
     return c.json(await relay.decide({ threadId, seq, ...decision }), 201);
+  });
+
+  app.delete('/:threadId/messages/:seq', async (c) => {
+    const { threadId, seq } = check(schemas.messageParams, c.req.param());
+    await redactMessage(db, threadId, seq);
+    return c.body(null, 204);
+  });
+
+  app.delete('/:threadId/briefs/:version', async (c) => {
+    const { threadId, version } = check(schemas.briefParams, c.req.param());
+    await redactBrief(db, threadId, version);
+    return c.body(null, 204);
+  });
+
+  app.get('/:threadId/export', async (c) => {
+    const thread = await loadThreadExport(db, c.req.param('threadId'));
+    return c.body(renderThread(thread), 200, {
+      'Content-Type': 'text/markdown; charset=utf-8',
+      'Content-Disposition': `attachment; filename="${markdownName(thread.thread)}"`,
+    });
   });
 
   app.get('/:threadId/briefs', async (c) =>

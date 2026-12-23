@@ -49,6 +49,14 @@ export const decide = (threadId: string, seq: number, approved: boolean, note: s
     note,
   });
 
+export const removeMessage = (threadId: string, seq: number) =>
+  request('DELETE', `${path(threadId)}/messages/${seq}`);
+
+export const removeBrief = (threadId: string, version: number) =>
+  request('DELETE', `${path(threadId)}/briefs/${version}`);
+
+export const exportAddress = (threadId: string) => `/api${path(threadId)}/export`;
+
 export const pauseThread = (threadId: string) => request('POST', `${path(threadId)}/pause`);
 
 export const continueThread = (threadId: string) => request('POST', `${path(threadId)}/continue`);

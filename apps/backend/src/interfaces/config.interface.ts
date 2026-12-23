@@ -1,3 +1,4 @@
+import type { ArchiveConfig } from './archive-config.interface.js';
 import type { BucketConfig } from './bucket-config.interface.js';
 import type { GithubConfig } from './github-config.interface.js';
 
@@ -13,6 +14,8 @@ export interface AppConfig {
   github?: GithubConfig;
   /** Left out until the owner sets up a bucket for files. */
   bucket?: BucketConfig;
+  /** Left out until the owner sets up the archive. */
+  archive?: ArchiveConfig;
   /** Folder that holds the built frontend. */
   frontendDir: string;
 }

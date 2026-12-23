@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
+import type { ArchiveConfig } from '../interfaces/archive-config.interface.js';
 import type { BucketConfig } from '../interfaces/bucket-config.interface.js';
 import type { AppConfig } from '../interfaces/config.interface.js';
 import type { GithubConfig } from '../interfaces/github-config.interface.js';
@@ -27,6 +28,13 @@ const environmentSchema = z.object({
   S3_ACCESS_KEY_ID: optionalText,
   S3_SECRET_ACCESS_KEY: optionalText,
   S3_PATH_STYLE: z.stringbool().default(false),
+  ARCHIVE_GITHUB_REPOSITORY: optionalText.pipe(
+    z
+      .string()
+      .regex(/^[\w.-]+\/[\w.-]+$/, 'must be owner/name')
+      .optional(),
+  ),
+  ARCHIVE_GITHUB_TOKEN: optionalText,
   FRONTEND_DIR: z.string().min(1).default(DEFAULT_FRONTEND_DIR),
 });
 
@@ -45,6 +53,7 @@ export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
   const { data } = result;
   const github = readGithub(data);
   const bucket = readBucket(data);
+  const archive = readArchive(data);
   return {
     mongoUri: data.MONGODB_URI,
     mongoDatabase: data.MONGODB_DATABASE,
@@ -53,6 +62,7 @@ export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
     publicUrl: readPublicUrl(data),
     ...(github && { github }),
     ...(bucket && { bucket }),
+    ...(archive && { archive }),
     frontendDir: data.FRONTEND_DIR,
   };
 }
@@ -96,4 +106,15 @@ function readBucket(data: Environment): BucketConfig | undefined {
     secretAccessKey: S3_SECRET_ACCESS_KEY,
     pathStyle: data.S3_PATH_STYLE,
   };
+}
+
+function readArchive(data: Environment): ArchiveConfig | undefined {
+  const { ARCHIVE_GITHUB_REPOSITORY: repository, ARCHIVE_GITHUB_TOKEN: token } = data;
+  if (!repository && !token) return undefined;
+  if (!repository || !token) {
+    throw new Error(
+      'Invalid configuration. Set ARCHIVE_GITHUB_REPOSITORY and ARCHIVE_GITHUB_TOKEN together',
+    );
+  }
+  return { repository, token };
 }

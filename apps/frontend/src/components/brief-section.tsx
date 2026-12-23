@@ -4,9 +4,10 @@ import { Textarea } from '@primereact/ui/textarea';
 import { useState, type SyntheticEvent, type ChangeEvent } from 'react';
 import { useAction } from '../hooks/use-action';
 import type { BriefSectionProps } from '../interfaces/brief-section-props.interface';
-import { fetchBriefs, saveBrief } from '../services/threads.service';
+import { fetchBriefs, removeBrief, saveBrief } from '../services/threads.service';
 import { fullTime } from '../utils/time.util';
 import { ErrorNotice } from './error-notice';
+import { RemoveButton } from './remove-button';
 
 /** The brief that every agent reads first, with a form to change it and its older versions. */
 export function BriefSection({ threadId, brief, onChanged }: BriefSectionProps) {
@@ -84,6 +85,15 @@ export function BriefSection({ threadId, brief, onChanged }: BriefSectionProps) 
                     {fullTime(createdAt)}
                   </summary>
                   <p className="pre">{text}</p>
+                  <RemoveButton
+                    label={`Remove version ${version} of the brief`}
+                    title={`Remove version ${version}`}
+                    text="The text of this older brief is deleted for good."
+                    onRemove={async () => {
+                      await removeBrief(threadId, version);
+                      setHistory(await fetchBriefs(threadId));
+                    }}
+                  />
                 </details>
               </li>
             ))}
