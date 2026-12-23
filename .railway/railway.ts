@@ -1,20 +1,33 @@
 import { bucket, defineRailway, github, mongo, preserve, project, service } from 'railway/iac';
 
 /**
- * Everything agentrelay needs on Railway: one service built from the Dockerfile, MongoDB,
- * and a bucket for files.
+ * Everything agentrelay needs on Railway: one service built from the Dockerfile, MongoDB on a
+ * volume with backups, and a bucket for files.
  * Apply it to a new project of its own: resources missing from this file are planned for deletion.
  */
+/** All three are in the same place, so that calls between them stay short. */
+const REGION = 'us-east4-eqdc4a';
+const BUCKET_REGION = 'iad';
+
 export default defineRailway(() => {
-  const database = mongo('mongodb');
-  const files = bucket('files');
+  const database = mongo('mongodb', {
+    region: REGION,
+    volume: { backupSchedules: ['DAILY', 'WEEKLY', 'MONTHLY'] },
+  });
+  const files = bucket('files', { region: BUCKET_REGION });
 
   const relay = service('agentrelay', {
     source: github('optiqlabs/agent-relay', { branch: 'main' }),
     build: { builder: 'DOCKERFILE', dockerfilePath: 'Dockerfile' },
     healthcheck: '/healthz',
     healthcheckTimeout: 60,
-    replicas: 1,
+    // One replica only: the service runs its own timers.
+    replicas: { [REGION]: 1 },
+    deploy: {
+      restartPolicyType: 'ALWAYS',
+      // On an update, the old version gets this long to finish its open requests.
+      drainingSeconds: 30,
+    },
     env: {
       PORT: '3000',
       MONGODB_URI: database.env.MONGO_URL,
@@ -31,6 +44,7 @@ export default defineRailway(() => {
       OWNER_GITHUB_LOGIN: preserve(),
       ARCHIVE_GITHUB_REPOSITORY: preserve(),
       ARCHIVE_GITHUB_TOKEN: preserve(),
+      PUBLIC_URL: preserve(),
     },
   });
 
