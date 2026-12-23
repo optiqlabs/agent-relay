@@ -9,6 +9,7 @@ export { HoldReason } from './enums/hold-reason.enum.js';
 export { InboxFilter } from './enums/inbox-filter.enum.js';
 export { ReceiptStatus } from './enums/receipt-status.enum.js';
 export { ThreadStatus } from './enums/thread-status.enum.js';
+export { isScheduled, SCHEDULED_KINDS } from './utils/agent-kind.util.js';
 export { fileExtension, filePreview } from './utils/file-preview.util.js';
 export type { Activity } from './interfaces/activity.interface.js';
 export type { AgentKey } from './interfaces/agent-key.interface.js';

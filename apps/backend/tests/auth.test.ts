@@ -2,6 +2,7 @@ import type { Hono } from 'hono';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { listActivity } from '../src/activity/activity.service.js';
 import { createApp } from '../src/app.js';
+import { forgetOwner } from '../src/auth/owners.service.js';
 import { sessions } from '../src/database/collections.js';
 import { testConfig } from './helpers/test-config.js';
 import { testDb, type TestDatabase } from './helpers/test-database.js';
@@ -20,10 +21,10 @@ beforeAll(async () => {
 beforeEach(() => fetchMock.mockReset());
 afterAll(() => database.stop());
 
-function githubAnswers(login: string): void {
+function githubAnswers(login: string, id = 1): void {
   fetchMock
     .mockResolvedValueOnce(Response.json({ access_token: 'gh-token' }))
-    .mockResolvedValueOnce(Response.json({ login }));
+    .mockResolvedValueOnce(Response.json({ id, login }));
 }
 
 const cookiesOf = (response: Response) =>
@@ -77,6 +78,27 @@ describe('GitHub sign-in', () => {
       event: 'sign_in_refused',
       target: 'stranger',
     });
+  });
+
+  it('notes the same refused account once', async () => {
+    for (let round = 0; round < 2; round += 1) {
+      githubAnswers('persistent');
+      await signIn();
+    }
+    const log = await listActivity(database.db);
+    expect(log.filter(({ target }) => target === 'persistent')).toHaveLength(1);
+  });
+
+  it('refuses another account that took over the login, until the owner allows it', async () => {
+    githubAnswers('octocat', 1);
+    expect((await signIn()).headers.get('location')).toBe('/');
+    githubAnswers('octocat', 2);
+    expect((await signIn()).headers.get('location')).toBe('/?sign-in=refused');
+
+    expect(await forgetOwner(database.db, 'OctoCat')).toBe(true);
+    expect(await sessions(database.db).countDocuments()).toBe(0);
+    githubAnswers('octocat', 2);
+    expect((await signIn()).headers.get('location')).toBe('/');
   });
 
   it.each([

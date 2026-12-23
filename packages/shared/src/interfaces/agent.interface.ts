@@ -18,5 +18,7 @@ export interface Agent {
   /** When it last called the relay with its key. */
   lastSeenAt?: Date;
   revoked: boolean;
+  /** Kept only so that its old messages still show a name. */
+  deleted: boolean;
   createdAt: Date;
 }

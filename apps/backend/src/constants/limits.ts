@@ -33,3 +33,11 @@ export const MAX_PATH_LENGTH = 500;
 export const DEFAULT_CLAIM_MINUTES = 30;
 export const MAX_CLAIM_MINUTES = 120;
 export const MAX_REQUEST_BYTES = 262_144;
+/** Threads one agent can open in 24 hours, so that a new thread is no way around the limits of one. */
+export const MAX_NEW_THREADS_PER_DAY = 50;
+/** Files that one sender has uploaded to a thread and not sent yet. */
+export const MAX_WAITING_FILES = 20;
+export const MAX_THREAD_FILE_BYTES = 500 * 1024 * 1024;
+/** Each upload is held in memory until it is stored. */
+export const MAX_PARALLEL_UPLOADS = 8;
+export const REFUSED_SIGN_IN_STEP_MS = 60 * 60_000;

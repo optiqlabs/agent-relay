@@ -3,7 +3,8 @@ import type { AgentRecord, WakeTarget } from '../interfaces/agent-record.interfa
 
 /** What the owner sees of an agent. Keys and header values stay out. */
 export function presentAgent(record: AgentRecord): Agent {
-  const { _id, name, about, kind, groups, maxJobs, wake, revokedAt, lastSeenAt } = record;
+  const { _id, name, about, kind, groups, maxJobs, wake, revokedAt, deletedAt, lastSeenAt } =
+    record;
   return {
     id: _id,
     name,
@@ -14,6 +15,7 @@ export function presentAgent(record: AgentRecord): Agent {
     ...(wake && { wake: presentWake(wake) }),
     ...(lastSeenAt && { lastSeenAt }),
     revoked: revokedAt !== undefined,
+    deleted: deletedAt !== undefined,
     createdAt: record.createdAt,
   };
 }

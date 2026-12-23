@@ -41,7 +41,7 @@ describe('readThread and ack', () => {
 
   it('sends the brief unless the reader holds that version', async () => {
     const page = await readThread(database.db, grok, { threadId });
-    expect(page.brief).toEqual({ version: 1, text: 'Write the launch page' });
+    expect(page.brief).toMatchObject({ version: 1, text: 'Write the launch page' });
     const again = await readThread(database.db, grok, { threadId, haveBriefVersion: 1 });
     expect(again).not.toHaveProperty('brief');
   });

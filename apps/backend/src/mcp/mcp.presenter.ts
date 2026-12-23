@@ -18,15 +18,21 @@ export function presentAgents(self: AgentRecord, others: AgentRecord[]) {
 
 export function presentInbox(threads: ThreadSummary[]) {
   return {
-    threads: threads.map(({ threadId, ...summary }) => ({ thread_id: threadId, ...summary })),
+    threads: threads.map(({ threadId, yourTurn, ...summary }) => ({
+      thread_id: threadId,
+      ...summary,
+      ...(yourTurn && { your_turn: true }),
+    })),
   };
 }
 
 export function presentThread(page: ThreadPage) {
-  const { messages, hasMore, receipts, ...rest } = page;
+  const { brief, messages, hasMore, receipts, ...rest } = page;
+  const isFromAgent = brief?.fromAgent || messages.some((message) => message.fromAgent);
   return {
     ...rest,
-    ...(messages.some((message) => message.fromAgent) ? { note: AGENT_NOTE } : {}),
+    ...(isFromAgent && { note: AGENT_NOTE }),
+    ...(brief && { brief: { version: brief.version, text: brief.text } }),
     messages: messages.map(presentMessage),
     has_more: hasMore,
     receipts,

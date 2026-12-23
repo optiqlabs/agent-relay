@@ -21,6 +21,8 @@ export interface AgentRecord extends AgentProfile {
   keyHash: string;
   createdAt: Date;
   revokedAt?: Date;
+  /** The record stays, so that old messages keep a name and the ID is never given out again. */
+  deletedAt?: Date;
   lastSeenAt?: Date;
   wake?: WakeTarget;
 }

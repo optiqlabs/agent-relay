@@ -9,6 +9,15 @@ export async function recordActivity(db: Db, event: ActivityEvent, target: strin
   await activity(db).insertOne({ _id: newId('act'), event, target, at: new Date() });
 }
 
+export async function hasActivity(
+  db: Db,
+  event: ActivityEvent,
+  target: string,
+  since: Date,
+): Promise<boolean> {
+  return (await activity(db).countDocuments({ event, target, at: { $gt: since } })) > 0;
+}
+
 export async function listActivity(db: Db, before?: Date): Promise<Activity[]> {
   const found = await activity(db)
     .find(before ? { at: { $lt: before } } : {})

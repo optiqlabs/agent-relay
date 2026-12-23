@@ -7,6 +7,7 @@ import { ActorType } from '../enums/actor-type.enum.js';
 import type { AgentRecord } from '../interfaces/agent-record.interface.js';
 import type { MessageRecord } from '../interfaces/message-record.interface.js';
 import type { ThreadRecord } from '../interfaces/thread-record.interface.js';
+import { WAKEABLE } from './wakeable.js';
 
 /** The newest message that asks the agent for something it has not acknowledged. */
 export async function findPending(
@@ -42,7 +43,7 @@ export async function listHolds(db: Db, thread: ThreadRecord, now: Date): Promis
     status: { $in: [DeliveryStatus.Outstanding, DeliveryStatus.Flagged] },
   });
   const waiting = await agents(db)
-    .find({ _id: { $in: thread.memberIds, $nin: woken }, wake: { $exists: true } })
+    .find({ _id: { $in: thread.memberIds, $nin: woken }, ...WAKEABLE })
     .toArray();
   const holds = await Promise.all(
     waiting.map(async (agent) => {
@@ -105,7 +106,7 @@ async function isWaitingForAnswers(
       ackSeq: { $gte: asked.seq },
     }),
     deliveries(db).distinct('agentId', { threadId, status: DeliveryStatus.Flagged }),
-    agents(db).distinct('_id', { _id: { $in: others }, wake: { $exists: true } }),
+    agents(db).distinct('_id', { _id: { $in: others }, ...WAKEABLE }),
   ]);
   return wakeable.some((id) => !answered.includes(id) && !silent.includes(id));
 }

@@ -9,6 +9,8 @@ import {
 import type { Db, Filter } from 'mongodb';
 import {
   FILE_LIST_SIZE,
+  MAX_THREAD_FILE_BYTES,
+  MAX_WAITING_FILES,
   MAX_FILE_BYTES,
   MAX_FILE_NAME_LENGTH,
   MAX_FILE_SUMMARY_LENGTH,
@@ -39,6 +41,10 @@ export async function requireNewFile(db: Db, actor: Actor, file: NewFile): Promi
   if (/[/\\]/.test(file.name) || printable(file.name) !== file.name || /[\n\t]/.test(file.name)) {
     throw new RelayError(ErrorCode.Invalid, 'name is a file name, without folders or line breaks');
   }
+  // These can make "page-gnp.html" look like a picture.
+  if (/\p{Bidi_Control}/u.test(file.name) || !file.name.isWellFormed()) {
+    throw new RelayError(ErrorCode.Invalid, 'name has characters that hide how it really reads');
+  }
   if (file.summary.length > MAX_FILE_SUMMARY_LENGTH) {
     throw new RelayError(
       ErrorCode.Invalid,
@@ -64,6 +70,8 @@ export async function saveFile(
     throw new RelayError(ErrorCode.Invalid, `A file has at most ${MAX_FILE_BYTES} bytes`);
   }
 
+  await requireRoom(db, file.threadId, senderId, content.length);
+
   const record: FileRecord = {
     _id: newId('file'),
     threadId: file.threadId,
@@ -77,6 +85,31 @@ export async function saveFile(
   await store.put(record._id, content);
   await files(db).insertOne(record);
   return toFileInfo(record);
+}
+
+/** Keeps one thread from filling the bucket. */
+async function requireRoom(
+  db: Db,
+  threadId: string,
+  senderId: string,
+  size: number,
+): Promise<void> {
+  const waiting = await files(db).countDocuments({ threadId, senderId, seq: { $exists: false } });
+  if (waiting >= MAX_WAITING_FILES) {
+    throw new RelayError(
+      ErrorCode.Invalid,
+      `${waiting} files wait for your next message. Send it before you add more`,
+    );
+  }
+  const [stored] = await files(db)
+    .aggregate<{ bytes: number }>([
+      { $match: { threadId } },
+      { $group: { _id: null, bytes: { $sum: '$size' } } },
+    ])
+    .toArray();
+  if ((stored?.bytes ?? 0) + size > MAX_THREAD_FILE_BYTES) {
+    throw new RelayError(ErrorCode.Invalid, 'The files of this thread take up too much space');
+  }
 }
 
 /** Ties the sender's waiting files to a message. Repeating it for the same message is safe. */

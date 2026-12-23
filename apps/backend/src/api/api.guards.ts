@@ -16,10 +16,7 @@ export function requireSameOrigin(publicUrl: string): MiddlewareHandler {
   };
 }
 
-export function requireOwner({
-  db,
-  config,
-}: AppDependencies): MiddlewareHandler<AppEnvironment> {
+export function requireOwner({ db, config }: AppDependencies): MiddlewareHandler<AppEnvironment> {
   const cookies = new AuthCookies(config.publicUrl);
   return async (c, next) => {
     const owners = config.github?.ownerLogins ?? [];

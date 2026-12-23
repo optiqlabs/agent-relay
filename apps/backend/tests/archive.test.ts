@@ -3,7 +3,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { ArchiveService } from '../src/archive/archive.service.js';
 import { archive } from '../src/database/collections.js';
 import { redactMessage } from '../src/redaction/redaction.service.js';
-import { claude, grok } from './helpers/actors.js';
+import { claude, grok, owner } from './helpers/actors.js';
 import { FakeGithub } from './helpers/fake-github.js';
 import { newThread, post, relayDatabase } from './helpers/relay-fixture.js';
 import type { TestDatabase } from './helpers/test-database.js';
@@ -60,7 +60,7 @@ describe('the archive', () => {
   });
 
   it('commits more threads than fit in one batch', async () => {
-    for (let count = 0; count < 51; count += 1) await newThread(db);
+    for (let count = 0; count < 51; count += 1) await newThread(db, owner);
     await service.run();
     expect(Object.keys(github.files)).toHaveLength(52);
     expect(github.commits.map(({ message }) => message).slice(1)).toEqual([

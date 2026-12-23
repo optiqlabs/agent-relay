@@ -1,12 +1,13 @@
-import { DeliveryStatus, ThreadStatus } from '@agentrelay/shared';
+import { DeliveryStatus, isScheduled, ThreadStatus } from '@agentrelay/shared';
 import { hasLiveClaim } from '../claims/claims.service.js';
 import {
   ACK_DEADLINE_MS,
   MAX_WAKE_ATTEMPTS,
+  SCHEDULED_DEADLINE_MS,
   SWEEP_INTERVAL_MS,
   SWEEP_WINDOW_MS,
 } from '../constants/wake.js';
-import { deliveries, threads } from '../database/collections.js';
+import { agents, deliveries, threads } from '../database/collections.js';
 import type { DeliveryRecord } from '../interfaces/delivery-record.interface.js';
 import type { WakeDependencies } from '../interfaces/wake-dependencies.interface.js';
 import { attemptDelivery, closeDeliveries, wakeThread } from './wake.service.js';
@@ -65,6 +66,10 @@ async function followUp(
     return;
   }
   if (hasLiveClaim(thread, delivery.agentId, now)) return;
+
+  const agent = await agents(db).findOne({ _id: delivery.agentId });
+  const waited = now.getTime() - delivery.createdAt.getTime();
+  if (agent && isScheduled(agent.kind) && waited < SCHEDULED_DEADLINE_MS) return;
 
   if (delivery.attempts < MAX_WAKE_ATTEMPTS) {
     await attemptDelivery(deps, delivery, now);

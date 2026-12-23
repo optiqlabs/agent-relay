@@ -2,6 +2,7 @@ import { ErrorCode, type Brief, type BriefVersion } from '@agentrelay/shared';
 import type { Db } from 'mongodb';
 import { hasLiveClaim } from '../claims/claims.service.js';
 import { BRIEF_HISTORY_SIZE, MAX_BRIEF_LENGTH } from '../constants/limits.js';
+import { OWNER_ID } from '../constants/owner.js';
 import { briefs, threads } from '../database/collections.js';
 import { ActorType } from '../enums/actor-type.enum.js';
 import { RelayError } from '../errors/relay.error.js';
@@ -24,7 +25,11 @@ export async function saveFirstBrief(
 export async function latestBrief(db: Db, threadId: string): Promise<Brief> {
   const record = await briefs(db).findOne({ threadId }, { sort: { version: -1 } });
   if (!record) throw new Error(`Thread ${threadId} has no brief`);
-  return { version: record.version, text: record.text };
+  return {
+    version: record.version,
+    text: record.text,
+    fromAgent: record.authorId !== OWNER_ID,
+  };
 }
 
 /** Every version of the brief, newest first. */

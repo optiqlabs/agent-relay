@@ -8,11 +8,13 @@ import type { DeliveryRecord } from '../interfaces/delivery-record.interface.js'
 import type { FileLinkRecord } from '../interfaces/file-link-record.interface.js';
 import type { FileRecord } from '../interfaces/file-record.interface.js';
 import type { MessageRecord } from '../interfaces/message-record.interface.js';
+import type { OwnerRecord } from '../interfaces/owner-record.interface.js';
 import type { ReservationRecord } from '../interfaces/reservation-record.interface.js';
 import type { SessionRecord } from '../interfaces/session-record.interface.js';
 import type { ThreadRecord } from '../interfaces/thread-record.interface.js';
 
 export const activity = (db: Db): Collection<ActivityRecord> => db.collection('activity');
+export const owners = (db: Db): Collection<OwnerRecord> => db.collection('owners');
 export const sessions = (db: Db): Collection<SessionRecord> => db.collection('sessions');
 export const agents = (db: Db): Collection<AgentRecord> => db.collection('agents');
 export const threads = (db: Db): Collection<ThreadRecord> => db.collection('threads');

@@ -21,7 +21,8 @@ beforeAll(async () => {
   app = createApp({
     db: database.db,
     config: testConfig({ frontendDir }),
-    relay: testRelay(database.db), fetch,
+    relay: testRelay(database.db),
+    fetch,
   });
 });
 

@@ -6,6 +6,7 @@ import type { NewMessage } from '../../src/interfaces/new-message.interface.js';
 import { postMessage } from '../../src/messages/messages.service.js';
 import type { Actor } from '../../src/interfaces/actor.interface.js';
 import { openThread } from '../../src/threads/threads.service.js';
+import { actorId } from '../../src/utils/actor.util.js';
 import { newId } from '../../src/utils/id.util.js';
 import { claude } from './actors.js';
 import { testDb, type TestDatabase } from './test-database.js';
@@ -20,11 +21,11 @@ export async function relayDatabase(): Promise<TestDatabase> {
   return database;
 }
 
-export async function newThread(db: Db): Promise<string> {
-  const { threadId } = await openThread(db, claude, {
+export async function newThread(db: Db, actor: Actor = claude): Promise<string> {
+  const { threadId } = await openThread(db, actor, {
     title: 'Launch page',
     goal: 'Write the launch page',
-    members: ['grok'],
+    members: ['claude', 'grok'].filter((id) => id !== actorId(actor)),
   });
   return threadId;
 }

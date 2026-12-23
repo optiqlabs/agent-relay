@@ -1,7 +1,14 @@
 import { parseArgs } from 'node:util';
-import { AgentKind, DeliveryStatus, ErrorCode } from '@agentrelay/shared';
-import { createAgent, listAgents, revokeAgent, rotateKey } from '../agents/agents.service.js';
+import { AgentKind, DeliveryStatus, ErrorCode, isScheduled } from '@agentrelay/shared';
+import {
+  createAgent,
+  deleteAgent,
+  listAgents,
+  revokeAgent,
+  rotateKey,
+} from '../agents/agents.service.js';
 import { setWake } from '../agents/agent-wake.service.js';
+import { forgetOwner } from '../auth/owners.service.js';
 import { OWNER_ID } from '../constants/owner.js';
 import { deliveries } from '../database/collections.js';
 import { ActorType } from '../enums/actor-type.enum.js';
@@ -18,10 +25,12 @@ type Command = (context: CommandContext, args: string[]) => Promise<string>;
 const OWNER: OwnerActor = { type: ActorType.Owner };
 
 const USAGE = `Commands:
-  add-agent <name> --kind claude|grok     Add an agent and print its key once
+  add-agent <name> --kind claude|grok|muse  Add an agent and print its key once
   set-wake <name> --url <https URL>       Set how to wake it; reads the secret from WAKE_SECRET or input
   rotate-key <name>                       Replace its key
   revoke <name>                           Refuse its key and stop waking it
+  delete-agent <name>                     Remove it for good; its messages stay
+  forget-owner <login>                    Let another GitHub account use this owner login
   list-agents
   new-thread <title> --goal <text> --member <name> [--member <name>]
   post <thread> <text> [--to <name>]      Send a message; wakes the agents it is for
@@ -34,6 +43,8 @@ const COMMANDS: Record<string, Command> = {
   'set-wake': setWakeTarget,
   'rotate-key': rotate,
   revoke,
+  'delete-agent': removeAgent,
+  'forget-owner': forget,
   'list-agents': showAgents,
   'new-thread': newThread,
   post,
@@ -86,11 +97,33 @@ async function revoke({ db }: CommandContext, args: string[]): Promise<string> {
   return `Revoked ${name}.`;
 }
 
+async function removeAgent({ db }: CommandContext, args: string[]): Promise<string> {
+  const name = required(args, 0, 'name');
+  await deleteAgent(db, name);
+  return `Deleted ${name}.`;
+}
+
+async function forget({ db }: CommandContext, args: string[]): Promise<string> {
+  const login = required(args, 0, 'login');
+  const wasKnown = await forgetOwner(db, login);
+  return wasKnown
+    ? `The next GitHub account that signs in as ${login} becomes the owner.`
+    : `${login} has not signed in yet.`;
+}
+
 async function showAgents({ db }: CommandContext): Promise<string> {
-  const lines = (await listAgents(db)).map(({ id, kind, revoked, wake }) => {
-    const state = revoked ? 'revoked' : wake ? 'can be woken' : 'no wake URL';
-    return `${id}  ${kind}  ${state}`;
-  });
+  const lines = (await listAgents(db))
+    .filter(({ deleted }) => !deleted)
+    .map(({ id, kind, revoked, wake }) => {
+      const state = revoked
+        ? 'revoked'
+        : isScheduled(kind)
+          ? 'on a schedule'
+          : wake
+            ? 'can be woken'
+            : 'no wake URL';
+      return `${id}  ${kind}  ${state}`;
+    });
   return lines.join('\n') || 'No agents yet.';
 }
 

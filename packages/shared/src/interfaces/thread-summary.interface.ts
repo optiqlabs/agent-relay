@@ -8,4 +8,6 @@ export interface ThreadSummary {
   unread: number;
   /** Messages addressed to the reader that it has not acknowledged. */
   unacked: number;
+  /** True when the relay expects the reader to work on this thread now. */
+  yourTurn?: true;
 }

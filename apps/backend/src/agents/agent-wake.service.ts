@@ -1,4 +1,4 @@
-import { ActivityEvent, ErrorCode, type WakeResult } from '@agentrelay/shared';
+import { ActivityEvent, ErrorCode, isScheduled, type WakeResult } from '@agentrelay/shared';
 import type { Db } from 'mongodb';
 import { recordActivity } from '../activity/activity.service.js';
 import {
@@ -29,7 +29,8 @@ export async function setWake(
   if (!URL.canParse(change.url) || new URL(change.url).protocol !== 'https:') {
     refuse('The wake URL must start with https://');
   }
-  const { wake: saved } = await requireActiveAgent(db, agentId);
+  const { kind, wake: saved } = await requireActiveAgent(db, agentId);
+  if (isScheduled(kind)) refuse('This agent looks for work on its own schedule, without a webhook');
   // A saved key must never go to another server than the one it was entered for.
   const kept =
     saved && new URL(saved.url).origin === new URL(change.url).origin ? saved : undefined;

@@ -245,13 +245,15 @@ describe('agents, search and activity', () => {
     const renamed = { name: 'Helper Bot', about: 'Checks facts', groups: ['general'], maxJobs: 1 };
     expect((await send('PUT', '/api/agents/helper', renamed)).status).toBe(204);
     expect(JSON.stringify(await get('/api/agents'))).not.toMatch(/hidden-secret|keyHash/);
-    expect((await send('DELETE', '/api/agents/helper')).status).toBe(204);
+    expect((await send('POST', '/api/agents/helper/revoke')).status).toBe(204);
     expect(await get('/api/agents')).toContainEqual(
       expect.objectContaining({ id: 'helper', name: 'Helper Bot', revoked: true }),
     );
+    expect((await send('DELETE', '/api/agents/helper')).status).toBe(204);
 
     const log = await get<{ event: string; target: string }[]>('/api/activity');
     expect(log.filter(({ target: name }) => name === 'helper').map(({ event }) => event)).toEqual([
+      'agent_deleted',
       'agent_revoked',
       'agent_changed',
       'wake_tested',

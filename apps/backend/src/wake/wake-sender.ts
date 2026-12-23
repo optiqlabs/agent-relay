@@ -8,7 +8,7 @@ import { decrypt } from '../utils/crypto.util.js';
 import { claudeWakeRequest } from './claude-wake.adapter.js';
 import { grokWakeRequest } from './grok-wake.adapter.js';
 
-const ADAPTERS: Record<AgentKind, (event: WakePointer | WakeTest) => WakeRequest> = {
+const ADAPTERS: Partial<Record<AgentKind, (event: WakePointer | WakeTest) => WakeRequest>> = {
   [AgentKind.Claude]: claudeWakeRequest,
   [AgentKind.Grok]: grokWakeRequest,
 };
@@ -22,7 +22,9 @@ export async function sendWake(
 ): Promise<WakeResult> {
   const at = new Date();
   try {
-    const { headers, body } = ADAPTERS[kind](event);
+    const adapter = ADAPTERS[kind];
+    if (!adapter) throw new Error(`${kind} has no webhook`);
+    const { headers, body } = adapter(event);
     const response = await fetch(target.url, {
       method: 'POST',
       headers: {

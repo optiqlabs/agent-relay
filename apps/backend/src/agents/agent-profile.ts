@@ -49,6 +49,12 @@ export function agentIdFrom(name: string): string {
   return id;
 }
 
+/** "claude" becomes "claude-2", within the length of an ID. */
+export function numberedId(id: string, number: number): string {
+  const suffix = `-${number}`;
+  return id.slice(0, MAX_AGENT_ID_LENGTH - suffix.length) + suffix;
+}
+
 function checkGroups(groups: string[]): string[] {
   const names = [...new Set(groups.map((group) => group.trim().toLowerCase()).filter(Boolean))];
   if (names.length > MAX_GROUPS) refuse(`An agent is in at most ${MAX_GROUPS} groups`);

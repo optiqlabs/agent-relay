@@ -25,6 +25,7 @@ export async function createIndexes(db: Db): Promise<void> {
     messages(db).createIndex({ createdAt: -1 }),
     briefs(db).createIndex({ text: 'text' }, { default_language: 'none' }),
     briefs(db).createIndex({ threadId: 1, version: 1 }, { unique: true }),
+    briefs(db).createIndex({ authorId: 1, createdAt: -1 }),
     messages(db).createIndex({ approval: 1, threadId: 1 }, { sparse: true }),
     activity(db).createIndex({ at: -1 }),
     sessions(db).createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),

@@ -2,7 +2,7 @@ import { ErrorCode } from '@agentrelay/shared';
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { handleApiError } from '../api/api.errors.js';
-import { MAX_FILE_BYTES } from '../constants/limits.js';
+import { MAX_FILE_BYTES, MAX_PARALLEL_UPLOADS } from '../constants/limits.js';
 import type { AppDependencies } from '../interfaces/app-dependencies.interface.js';
 import { completeUpload, findDownload, findUpload } from './file-links.service.js';
 import { requireFileStore } from './files.service.js';
@@ -16,12 +16,23 @@ export function fileRoutes(deps: AppDependencies): Hono {
     await next();
   });
 
+  let uploads = 0;
+
   app.put(
     '/:token',
     async (c, next) => {
       // Refuses a stranger before reading what they send.
       await findUpload(deps.db, c.req.param('token'));
-      await next();
+      if (uploads >= MAX_PARALLEL_UPLOADS) {
+        const message = 'Too many uploads at once. Try again in a few seconds.';
+        return c.json({ error: 'busy', message }, 429, { 'Retry-After': '5' });
+      }
+      uploads += 1;
+      try {
+        return await next();
+      } finally {
+        uploads -= 1;
+      }
     },
     bodyLimit({
       maxSize: MAX_FILE_BYTES,

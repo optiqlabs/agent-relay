@@ -1,4 +1,10 @@
-import { ActivityEvent, ErrorCode, ThreadStatus, type ThreadSummary } from '@agentrelay/shared';
+import {
+  ActivityEvent,
+  DeliveryStatus,
+  ErrorCode,
+  ThreadStatus,
+  type ThreadSummary,
+} from '@agentrelay/shared';
 import type { Db } from 'mongodb';
 import { recordActivity } from '../activity/activity.service.js';
 import { requireReachable } from '../agents/agent-directory.service.js';
@@ -9,10 +15,11 @@ import {
   DEFAULT_TURN_LIMIT,
   INBOX_SIZE,
   MAX_BRIEF_LENGTH,
+  MAX_NEW_THREADS_PER_DAY,
   MAX_TITLE_LENGTH,
 } from '../constants/limits.js';
 import { findCursor } from '../cursors/cursors.service.js';
-import { messages, threads } from '../database/collections.js';
+import { briefs, deliveries, messages, threads } from '../database/collections.js';
 import { ActorType } from '../enums/actor-type.enum.js';
 import { RelayError } from '../errors/relay.error.js';
 import type { Actor } from '../interfaces/actor.interface.js';
@@ -31,6 +38,7 @@ export async function openThread(
 ): Promise<{ threadId: string }> {
   requireText('title', title, MAX_TITLE_LENGTH);
   requireText('goal', goal, MAX_BRIEF_LENGTH);
+  if (actor.type === ActorType.Agent) await requireThreadAllowance(db, actor.id);
 
   const own = actor.type === ActorType.Agent ? [actor.id] : [];
   const memberIds = [...new Set([...own, ...members])];
@@ -66,11 +74,39 @@ export async function openThread(
   return { threadId };
 }
 
-/** Threads the actor can see, most recent first. */
+async function requireThreadAllowance(db: Db, agentId: string): Promise<void> {
+  const yesterday = new Date(Date.now() - 24 * 60 * 60_000);
+  const opened = await briefs(db).countDocuments({
+    authorId: agentId,
+    version: 1,
+    createdAt: { $gt: yesterday },
+  });
+  if (opened >= MAX_NEW_THREADS_PER_DAY) {
+    throw new RelayError(
+      ErrorCode.Invalid,
+      `You opened ${opened} threads in 24 hours, which is the limit. Use an existing thread`,
+    );
+  }
+}
+
+/** Threads the actor can see, most recent first. An agent also learns where it is its turn. */
 export async function listInbox(db: Db, actor: Actor): Promise<ThreadSummary[]> {
   const filter = actor.type === ActorType.Agent ? { memberIds: actor.id } : {};
   const found = await threads(db).find(filter).sort({ updatedAt: -1 }).limit(INBOX_SIZE).toArray();
-  return Promise.all(found.map((thread) => summariseThread(db, actorId(actor), thread)));
+  const summaries = await Promise.all(
+    found.map((thread) => summariseThread(db, actorId(actor), thread)),
+  );
+  if (actor.type === ActorType.Owner) return summaries;
+
+  const waiting = await deliveries(db).distinct('threadId', {
+    agentId: actor.id,
+    status: { $in: [DeliveryStatus.Outstanding, DeliveryStatus.Flagged] },
+  });
+  return summaries.map((summary) => ({
+    ...summary,
+    ...(summary.status === ThreadStatus.Open &&
+      waiting.includes(summary.threadId) && { yourTurn: true as const }),
+  }));
 }
 
 /** The owner reopens a paused or finished thread and gives it a new set of rounds and tokens. */

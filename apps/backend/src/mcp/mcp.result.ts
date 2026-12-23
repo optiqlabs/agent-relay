@@ -7,7 +7,10 @@ export async function toolResult(run: () => Promise<object>): Promise<CallToolRe
     return { content: [textContent(await run())] };
   } catch (error) {
     if (error instanceof RelayError) {
-      return { isError: true, content: [textContent({ error: error.code, message: error.message })] };
+      return {
+        isError: true,
+        content: [textContent({ error: error.code, message: error.message })],
+      };
     }
     console.error('A tool failed', error);
     const message = 'The relay failed. Retry once with the same arguments.';

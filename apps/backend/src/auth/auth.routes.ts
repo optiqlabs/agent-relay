@@ -1,10 +1,14 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { ActivityEvent } from '@agentrelay/shared';
 import { Hono } from 'hono';
-import { recordActivity } from '../activity/activity.service.js';
+import type { Db } from 'mongodb';
+import { hasActivity, recordActivity } from '../activity/activity.service.js';
+import { REFUSED_SIGN_IN_STEP_MS } from '../constants/limits.js';
 import type { AppDependencies } from '../interfaces/app-dependencies.interface.js';
+import type { GithubAccount } from '../interfaces/github-account.interface.js';
 import { AuthCookies } from './auth.cookies.js';
-import { authorizeUrl, fetchLogin } from './github.client.js';
+import { authorizeUrl, fetchAccount } from './github.client.js';
+import { isOwner } from './owners.service.js';
 import { createSession } from './sessions.service.js';
 
 const randomToken = () => randomBytes(32).toString('base64url');
@@ -34,17 +38,18 @@ export function authRoutes({ db, config, fetch }: AppDependencies): Hono {
       return c.redirect('/?sign-in=failed');
     }
 
-    let login: string;
+    let account: GithubAccount;
     try {
       const { codeVerifier } = signIn;
-      login = await fetchLogin(fetch, github, { code, codeVerifier, redirectUri });
+      account = await fetchAccount(fetch, github, { code, codeVerifier, redirectUri });
     } catch (error) {
       console.error('The GitHub sign-in failed', error);
       return c.redirect('/?sign-in=failed');
     }
 
-    if (!github.ownerLogins.includes(login.toLowerCase())) {
-      await recordActivity(db, ActivityEvent.SignInRefused, login);
+    const { login } = account;
+    if (!(await isOwner(db, github.ownerLogins, account))) {
+      await recordRefusal(db, login);
       return c.redirect('/?sign-in=refused');
     }
     cookies.writeSession(c, await createSession(db, login));
@@ -53,6 +58,13 @@ export function authRoutes({ db, config, fetch }: AppDependencies): Hono {
   });
 
   return app;
+}
+
+/** Notes a refused account once an hour, so that a stranger cannot fill the activity. */
+async function recordRefusal(db: Db, login: string): Promise<void> {
+  const since = new Date(Date.now() - REFUSED_SIGN_IN_STEP_MS);
+  const isKnown = await hasActivity(db, ActivityEvent.SignInRefused, login, since);
+  if (!isKnown) await recordActivity(db, ActivityEvent.SignInRefused, login);
 }
 
 function isSame(a: string, b: string): boolean {

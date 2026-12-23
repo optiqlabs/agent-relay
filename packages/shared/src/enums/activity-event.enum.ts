@@ -6,6 +6,7 @@ export enum ActivityEvent {
   AgentChanged = 'agent_changed',
   KeyRotated = 'key_rotated',
   AgentRevoked = 'agent_revoked',
+  AgentDeleted = 'agent_deleted',
   WakeChanged = 'wake_changed',
   WakeRemoved = 'wake_removed',
   WakeTested = 'wake_tested',

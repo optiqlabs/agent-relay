@@ -1,4 +1,4 @@
-import { DeliveryStatus, ThreadStatus } from '@agentrelay/shared';
+import { DeliveryStatus, isScheduled, ThreadStatus } from '@agentrelay/shared';
 import type { Db, Filter } from 'mongodb';
 import { saveWakeResult } from '../agents/agent-wake.service.js';
 import { hasLiveClaim } from '../claims/claims.service.js';
@@ -12,6 +12,7 @@ import { newId } from '../utils/id.util.js';
 import { isDuplicateKeyError } from '../utils/mongo-error.util.js';
 import { findHold, findPending, isBusy } from './wake-rules.js';
 import { sendWake } from './wake-sender.js';
+import { WAKEABLE } from './wakeable.js';
 
 const ACTIVE = { $in: [DeliveryStatus.Outstanding, DeliveryStatus.Flagged] };
 
@@ -60,8 +61,8 @@ export async function attemptDelivery(
   now: Date,
 ): Promise<void> {
   const { db } = deps;
-  const agent = await agents(db).findOne({ _id: delivery.agentId });
-  if (!agent?.wake) return;
+  const agent = await agents(db).findOne({ _id: delivery.agentId, ...WAKEABLE });
+  if (!agent || (!agent.wake && !isScheduled(agent.kind))) return;
 
   const taken = await deliveries(db).updateOne(
     { _id: delivery._id, status: DeliveryStatus.Outstanding, attempts: delivery.attempts },
@@ -69,6 +70,11 @@ export async function attemptDelivery(
   );
   if (taken.modifiedCount === 0) return;
 
+  if (!agent.wake) {
+    const lastResult = 'Waits for its next scheduled check';
+    await deliveries(db).updateOne({ _id: delivery._id }, { $set: { lastResult } });
+    return;
+  }
   const result = await sendWake(deps, agent.kind, agent.wake, {
     event_id: delivery._id,
     agent: agent._id,
@@ -93,7 +99,7 @@ async function wakeMember(
   // A live claim ends with an acknowledgment or expires, and both lead back here.
   if (thread.status !== ThreadStatus.Open || hasLiveClaim(thread, agentId, now)) return;
 
-  const agent = await agents(db).findOne({ _id: agentId, wake: { $exists: true } });
+  const agent = await agents(db).findOne({ _id: agentId, ...WAKEABLE });
   if (!agent) return;
 
   const pending = await findPending(db, thread._id, agentId, ackSeq);

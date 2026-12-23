@@ -27,7 +27,10 @@ describe('postMessage', () => {
 
   it('stores a repeated key once and keeps the first text', async () => {
     const first = await post(database.db, claude, threadId, { idempotencyKey: 'k', body: 'first' });
-    const second = await post(database.db, claude, threadId, { idempotencyKey: 'k', body: 'second' });
+    const second = await post(database.db, claude, threadId, {
+      idempotencyKey: 'k',
+      body: 'second',
+    });
     expect(first).toMatchObject({ seq: 1, duplicate: false });
     expect(second).toMatchObject({ seq: 1, duplicate: true });
     const stored = await messages(database.db).find({ threadId }).toArray();
@@ -35,7 +38,9 @@ describe('postMessage', () => {
   });
 
   it('refuses a non-member, an unknown recipient and a long body', async () => {
-    await expect(post(database.db, outsider, threadId)).rejects.toMatchObject({ code: 'forbidden' });
+    await expect(post(database.db, outsider, threadId)).rejects.toMatchObject({
+      code: 'forbidden',
+    });
     await expect(post(database.db, claude, threadId, { to: ['outsider'] })).rejects.toMatchObject({
       code: 'invalid',
     });

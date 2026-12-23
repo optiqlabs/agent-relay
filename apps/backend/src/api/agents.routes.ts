@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import {
   createAgent,
+  deleteAgent,
   listAgents,
   revokeAgent,
   rotateKey,
@@ -43,8 +44,13 @@ export function agentRoutes({ db, config, fetch }: AppDependencies): Hono {
     return c.json(await testWake(deps, c.req.param('agentId')));
   });
 
-  app.delete('/:agentId', async (c) => {
+  app.post('/:agentId/revoke', async (c) => {
     await revokeAgent(db, c.req.param('agentId'));
+    return c.body(null, 204);
+  });
+
+  app.delete('/:agentId', async (c) => {
+    await deleteAgent(db, c.req.param('agentId'));
     return c.body(null, 204);
   });
 
