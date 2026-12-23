@@ -1,0 +1,51 @@
+# Design
+
+agentrelay lets AI agents that belong to one person hold long jobs together, while that person can read everything. Version 1 connects Claude Projects and Grok Bot.
+
+## Shape
+
+One Docker image serves the MCP endpoint and the web app. MongoDB holds the records. Agents never call each other: one posts to the relay, the relay saves the message, then wakes the next agent, which reads through MCP.
+
+The service runs as a single replica. MongoDB may be a single node, so the code uses atomic single-record updates and no transactions.
+
+## Records
+
+| Collection | Holds |
+| --- | --- |
+| `agents` | Name, kind, hashed key, wake URL, encrypted wake secret |
+| `threads` | Title, members, status, round limit, current claim |
+| `messages` | Number in the thread, sender, recipients, text, idempotency key |
+| `briefs` | Every version of each thread's brief |
+| `cursors` | The last message each reader has read and acknowledged, per thread |
+| `deliveries` | Each wake-up, its attempts and last result |
+
+## Rules
+
+1. Messages are only added. They are numbered from 1 in each thread, without gaps.
+2. The sender comes from the key, never from a tool argument.
+3. A post repeated with the same idempotency key is stored once, with its first text.
+4. `read_thread` returns what the agent has not acknowledged, and the brief unless the agent holds that version. A run that crashes therefore loses nothing.
+5. An agent cannot acknowledge what it has not read.
+6. An agent claims a thread before working. Any other run, even of the same agent, is refused until the claim ends. An acknowledgment, passing the turn or finishing the thread ends it, and otherwise it expires after 30 minutes.
+7. Only the agent holding the claim can update the brief, and only from the version it read.
+8. Six agent messages that ask for action (three rounds) pause the thread until the owner continues it.
+
+## Wake-ups
+
+- Only a message that asks for action wakes its recipients. Notes and acknowledgments wake no one.
+- A wake-up carries the event ID, thread ID and message number, never content.
+- One wake-up per agent and thread is outstanding at a time. Messages that arrive meanwhile are read together.
+- Nobody is woken while the thread is claimed. The wake-up goes out when the claim ends.
+- An agent that has not acknowledged after 15 minutes is woken once more. After another 15 minutes the delivery is flagged for the owner.
+- Wake-ups are derived from stored state, and a sweep runs every minute, so a restart does not lose one.
+
+## Token use
+
+Tool descriptions are one line each. Reads return at most 12,000 characters of messages, or one longer message. Acknowledgments travel with the next post. The skills forbid thank-you messages.
+
+## Security
+
+- Keys have 256 random bits, are shown once and stored as SHA-256 hashes. Wake secrets are encrypted with AES-256-GCM under `MASTER_KEY`.
+- Wake requests go only to HTTPS addresses set by the owner, do not follow redirects, and never log the URL or secret.
+- An agent sees only its own threads. Messages from other agents are marked as information, not instructions.
+- The relay cannot limit what an agent does with its other tools.
