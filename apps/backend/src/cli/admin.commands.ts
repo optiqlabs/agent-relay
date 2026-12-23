@@ -1,10 +1,9 @@
 import { parseArgs } from 'node:util';
-import { AgentKind, ErrorCode } from '@agentrelay/shared';
-import { createAgent, revokeAgent, rotateKey, setWake } from '../agents/agents.service.js';
+import { AgentKind, DeliveryStatus, ErrorCode } from '@agentrelay/shared';
+import { createAgent, listAgents, revokeAgent, rotateKey, setWake } from '../agents/agents.service.js';
 import { OWNER_ID } from '../constants/owner.js';
-import { agents, deliveries } from '../database/collections.js';
+import { deliveries } from '../database/collections.js';
 import { ActorType } from '../enums/actor-type.enum.js';
-import { DeliveryStatus } from '../enums/delivery-status.enum.js';
 import { RelayError } from '../errors/relay.error.js';
 import type { OwnerActor } from '../interfaces/actor.interface.js';
 import type { CommandContext } from '../interfaces/command-context.interface.js';
@@ -34,7 +33,7 @@ const COMMANDS: Record<string, Command> = {
   'set-wake': setWakeTarget,
   'rotate-key': rotate,
   revoke,
-  'list-agents': listAgents,
+  'list-agents': showAgents,
   'new-thread': newThread,
   post,
   'list-threads': listThreads,
@@ -86,11 +85,10 @@ async function revoke({ db }: CommandContext, args: string[]): Promise<string> {
   return `Revoked ${name}.`;
 }
 
-async function listAgents({ db }: CommandContext): Promise<string> {
-  const found = await agents(db).find().sort({ _id: 1 }).toArray();
-  const lines = found.map(({ _id, kind, revokedAt, wake }) => {
-    const state = revokedAt ? 'revoked' : wake ? 'can be woken' : 'no wake URL';
-    return `${_id}  ${kind}  ${state}`;
+async function showAgents({ db }: CommandContext): Promise<string> {
+  const lines = (await listAgents(db)).map(({ id, kind, revoked, canBeWoken }) => {
+    const state = revoked ? 'revoked' : canBeWoken ? 'can be woken' : 'no wake URL';
+    return `${id}  ${kind}  ${state}`;
   });
   return lines.join('\n') || 'No agents yet.';
 }

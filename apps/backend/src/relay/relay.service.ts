@@ -1,10 +1,13 @@
 import { ErrorCode } from '@agentrelay/shared';
 import { ack } from '../acks/acks.service.js';
+import { decide } from '../approvals/approvals.service.js';
 import { claimThread } from '../claims/claims.service.js';
 import { threads } from '../database/collections.js';
+import { ActorType } from '../enums/actor-type.enum.js';
 import { RelayError } from '../errors/relay.error.js';
 import type { Actor, AgentActor } from '../interfaces/actor.interface.js';
 import type { ClaimRequest } from '../interfaces/claim-request.interface.js';
+import type { Decision } from '../interfaces/decision.interface.js';
 import type { NewMessage } from '../interfaces/new-message.interface.js';
 import type { PostResult } from '../interfaces/post-result.interface.js';
 import type { WakeDependencies } from '../interfaces/wake-dependencies.interface.js';
@@ -27,6 +30,11 @@ export class RelayService {
   async ack(actor: Actor, request: { threadId: string; upTo: number }): Promise<void> {
     await ack(this.deps.db, actor, request);
     this.wake(request.threadId);
+  }
+
+  /** Answers an agent's request, and wakes the agent with the answer. */
+  async decide(decision: Decision): Promise<PostResult> {
+    return this.post({ type: ActorType.Owner }, await decide(this.deps.db, decision));
   }
 
   async claim(actor: AgentActor, request: ClaimRequest): Promise<{ until: Date }> {

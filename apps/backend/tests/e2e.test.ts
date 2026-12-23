@@ -63,7 +63,7 @@ it('two agents finish three rounds, driven only by their wake-ups, and read noth
   }
 
   const config = testConfig();
-  const app = createApp({ db, config, relay });
+  const app = createApp({ db, config, relay, fetch });
   for (const [name, kind] of [['claude', AgentKind.Claude], ['grok', AgentKind.Grok]] as const) {
     clients.set(name, await connectAgent(app, db, name, kind));
     await setWake(db, config.masterKey, name, { url: `https://${name}.test`, secret: 'secret' });

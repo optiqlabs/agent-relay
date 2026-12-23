@@ -6,4 +6,5 @@ export interface AppDependencies {
   db: Db;
   config: AppConfig;
   relay: RelayService;
+  fetch: typeof fetch;
 }

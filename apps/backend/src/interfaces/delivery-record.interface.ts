@@ -1,4 +1,4 @@
-import type { DeliveryStatus } from '../enums/delivery-status.enum.js';
+import type { DeliveryStatus } from '@agentrelay/shared';
 
 /** One wake-up of one agent for one thread. Its ID is the event ID the agent receives. */
 export interface DeliveryRecord {

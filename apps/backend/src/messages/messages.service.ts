@@ -1,9 +1,10 @@
-import { ErrorCode, ThreadStatus } from '@agentrelay/shared';
+import { ApprovalStatus, ErrorCode, ThreadStatus } from '@agentrelay/shared';
 import type { Db } from 'mongodb';
 import { applyAck, requireRead } from '../acks/acks.service.js';
 import { releaseClaim } from '../claims/claims.service.js';
 import { MAX_BODY_LENGTH, MAX_IDEMPOTENCY_KEY_LENGTH } from '../constants/limits.js';
 import { OWNER_ID } from '../constants/owner.js';
+import { skipOwnMessage } from '../cursors/cursors.service.js';
 import { messages, threads } from '../database/collections.js';
 import { ActorType } from '../enums/actor-type.enum.js';
 import { RelayError } from '../errors/relay.error.js';
@@ -13,6 +14,7 @@ import type { NewMessage } from '../interfaces/new-message.interface.js';
 import type { PostResult } from '../interfaces/post-result.interface.js';
 import type { ThreadRecord } from '../interfaces/thread-record.interface.js';
 import { requireThread } from '../threads/thread-access.js';
+import { isOverLimit } from '../threads/thread-limits.service.js';
 import { withThreadLock } from '../threads/thread-lock.js';
 import { actorId } from '../utils/actor.util.js';
 import { newId } from '../utils/id.util.js';
@@ -36,6 +38,7 @@ export async function postMessage(db: Db, actor: Actor, message: NewMessage): Pr
     const stored = earlier ?? (await store(db, actor, thread, message));
     // Also runs for a repeat, which finishes a first attempt that stopped halfway.
     const status = await settle(db, thread, stored);
+    if (actor.type === ActorType.Owner) await skipOwnMessage(db, threadId, stored.seq);
     if (ackUpTo !== undefined) await applyAck(db, actor, threadId, ackUpTo);
     // Passing the turn also ends the sender's claim, or the next agent would find it taken.
     if (stored.action || stored.done) await releaseClaim(db, actor, threadId);
@@ -44,11 +47,17 @@ export async function postMessage(db: Db, actor: Actor, message: NewMessage): Pr
   });
 }
 
-function validate({ body, idempotencyKey, action, done }: NewMessage): void {
+function validate({ body, idempotencyKey, action, done, needsApproval }: NewMessage): void {
   requireText('body', body, MAX_BODY_LENGTH);
   requireText('idempotency key', idempotencyKey, MAX_IDEMPOTENCY_KEY_LENGTH);
   if (action && done) {
     throw new RelayError(ErrorCode.Invalid, 'A message that finishes the thread cannot ask for action');
+  }
+  if (needsApproval && (action || done)) {
+    throw new RelayError(
+      ErrorCode.Invalid,
+      'A request for approval goes to the owner alone, without action or done',
+    );
   }
 }
 
@@ -68,10 +77,11 @@ async function store(
     seq: (await lastSeq(db, thread._id)) + 1,
     senderType: actor.type,
     senderId: actorId(actor),
-    to: recipients(actorId(actor), thread, message.to),
+    to: message.needsApproval ? [OWNER_ID] : recipients(actorId(actor), thread, message.to),
     body: message.body,
     action: message.action,
     done: message.done ?? false,
+    ...(message.needsApproval && { approval: ApprovalStatus.Pending }),
     idempotencyKey: message.idempotencyKey,
     createdAt: new Date(),
   };
@@ -105,13 +115,7 @@ async function settle(
   if (message.done) {
     status = ThreadStatus.Done;
   } else if (message.action && message.senderType === ActorType.Agent) {
-    const turns = await messages(db).countDocuments({
-      threadId: thread._id,
-      seq: { $gt: thread.turnsFromSeq },
-      senderType: ActorType.Agent,
-      action: true,
-    });
-    if (turns >= thread.turnLimit) status = ThreadStatus.Paused;
+    if (await isOverLimit(db, thread)) status = ThreadStatus.Paused;
   }
 
   await threads(db).updateOne(

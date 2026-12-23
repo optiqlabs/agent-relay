@@ -1,9 +1,9 @@
-import { ErrorCode } from '@agentrelay/shared';
+import { ActivityEvent, ErrorCode, type Agent, type AgentKey } from '@agentrelay/shared';
 import type { Db } from 'mongodb';
+import { recordActivity } from '../activity/activity.service.js';
 import { OWNER_ID } from '../constants/owner.js';
 import { agents } from '../database/collections.js';
 import { RelayError } from '../errors/relay.error.js';
-import type { AgentKey } from '../interfaces/agent-key.interface.js';
 import type { AgentRecord } from '../interfaces/agent-record.interface.js';
 import type { NewAgent } from '../interfaces/new-agent.interface.js';
 import { createAgentKey, encrypt, hashKey } from '../utils/crypto.util.js';
@@ -28,7 +28,19 @@ export async function createAgent(db: Db, { name, kind }: NewAgent): Promise<Age
     }
     throw error;
   }
+  await recordActivity(db, ActivityEvent.AgentAdded, name);
   return { agentId: name, key };
+}
+
+export async function listAgents(db: Db): Promise<Agent[]> {
+  const found = await agents(db).find().sort({ _id: 1 }).toArray();
+  return found.map(({ _id, kind, wake, revokedAt, createdAt }) => ({
+    id: _id,
+    kind,
+    canBeWoken: wake !== undefined,
+    revoked: revokedAt !== undefined,
+    createdAt,
+  }));
 }
 
 /** Finds the agent behind an Authorization header. */
@@ -46,6 +58,7 @@ export async function rotateKey(db: Db, agentId: string): Promise<AgentKey> {
     { $set: { keyHash: hashKey(key) }, $unset: { revokedAt: '' } },
   );
   requireAgentFound(result.matchedCount, agentId);
+  await recordActivity(db, ActivityEvent.KeyRotated, agentId);
   return { agentId, key };
 }
 
@@ -55,6 +68,7 @@ export async function revokeAgent(db: Db, agentId: string): Promise<void> {
     { $set: { revokedAt: new Date() }, $unset: { wake: '' } },
   );
   requireAgentFound(result.matchedCount, agentId);
+  await recordActivity(db, ActivityEvent.AgentRevoked, agentId);
 }
 
 export async function setWake(
@@ -74,6 +88,7 @@ export async function setWake(
     { $set: { wake: { url, encryptedSecret: encrypt(masterKey, secret) } } },
   );
   requireAgentFound(result.matchedCount, agentId);
+  await recordActivity(db, ActivityEvent.WakeChanged, agentId);
 }
 
 function requireAgentFound(matchedCount: number, agentId: string): void {

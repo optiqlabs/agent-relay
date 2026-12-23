@@ -6,6 +6,7 @@ export function testConfig(overrides: Partial<AppConfig> = {}): AppConfig {
     mongoDatabase: 'unused',
     masterKey: Buffer.alloc(32, 7),
     port: 3000,
+    publicUrl: 'https://relay.test',
     frontendDir: '/nonexistent',
     ...overrides,
   };

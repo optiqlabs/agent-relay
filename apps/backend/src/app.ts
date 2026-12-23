@@ -1,11 +1,14 @@
 import type { Health } from '@agentrelay/shared';
 import { Hono } from 'hono';
 import { secureHeaders } from 'hono/secure-headers';
+import { apiRoutes } from './api/api.routes.js';
+import { authRoutes } from './auth/auth.routes.js';
 import { registerFrontend } from './frontend/frontend.routes.js';
 import { registerMcp } from './mcp/mcp.routes.js';
 import type { AppDependencies } from './interfaces/app-dependencies.interface.js';
 
-export function createApp({ db, config, relay }: AppDependencies): Hono {
+export function createApp(deps: AppDependencies): Hono {
+  const { db, config } = deps;
   const app = new Hono();
 
   app.use(
@@ -28,9 +31,9 @@ export function createApp({ db, config, relay }: AppDependencies): Hono {
     }
   });
 
-  registerMcp(app, { db, relay });
-
-  app.all('/api/*', (c) => c.json({ error: 'not_found' }, 404));
+  registerMcp(app, deps);
+  app.route('/api', apiRoutes(deps));
+  app.route('/auth', authRoutes(deps));
 
   registerFrontend(app, config.frontendDir);
 

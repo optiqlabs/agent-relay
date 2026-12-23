@@ -1,6 +1,7 @@
 import {
   ReceiptStatus,
   type Message,
+  type MessagePage,
   type Receipt,
   type ThreadPage,
 } from '@agentrelay/shared';
@@ -17,6 +18,17 @@ import type { ReadRequest } from '../interfaces/read-request.interface.js';
 import type { RecordPage } from '../interfaces/record-page.interface.js';
 import { actorId } from '../utils/actor.util.js';
 import { requireThread } from './thread-access.js';
+import { countTokens } from './thread-limits.service.js';
+
+/** One page of a thread's messages for the owner. Without `before` it is the newest page. */
+export async function readHistory(
+  db: Db,
+  threadId: string,
+  before = Number.MAX_SAFE_INTEGER,
+): Promise<MessagePage> {
+  const { records, hasMore } = await readOlder(db, threadId, before);
+  return { messages: records.map(toMessage), hasMore };
+}
 
 /** Returns what the reader has not acknowledged yet, so a crashed run loses nothing. */
 export async function readThread(db: Db, actor: Actor, request: ReadRequest): Promise<ThreadPage> {
@@ -33,10 +45,16 @@ export async function readThread(db: Db, actor: Actor, request: ReadRequest): Pr
       : readOlder(db, threadId, before),
   ]);
 
+  const newBrief = brief.version === haveBriefVersion ? undefined : brief;
+  if (actor.type === ActorType.Agent) {
+    const texts = page.records.map(({ body }) => body);
+    await countTokens(db, threadId, newBrief ? [newBrief.text, ...texts] : texts);
+  }
+
   return {
     title: thread.title,
     status: thread.status,
-    ...(brief.version === haveBriefVersion ? {} : { brief }),
+    ...(newBrief && { brief: newBrief }),
     messages: page.records.map(toMessage),
     hasMore: page.hasMore,
     receipts,
@@ -105,6 +123,7 @@ function toMessage(record: MessageRecord): Message {
     to: record.to,
     body: record.body,
     action: record.action,
+    ...(record.approval && { approval: record.approval }),
     createdAt: record.createdAt,
   };
 }

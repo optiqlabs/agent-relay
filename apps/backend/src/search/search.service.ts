@@ -25,9 +25,15 @@ export async function search(
     .limit(SEARCH_SIZE)
     .toArray();
 
-  return found.map(({ threadId, seq, body }) => ({
+  const titles = await threads(db)
+    .find({ _id: { $in: found.map(({ threadId }) => threadId) } }, { projection: { title: 1 } })
+    .toArray();
+
+  return found.map(({ threadId, seq, senderId, body }) => ({
     threadId,
+    title: titles.find(({ _id }) => _id === threadId)?.title ?? '',
     seq,
+    from: senderId,
     snippet: snippetAround(body, query),
   }));
 }

@@ -1,4 +1,4 @@
-import type { ThreadStatus } from '@agentrelay/shared';
+import type { ThreadLimits, ThreadStatus } from '@agentrelay/shared';
 
 export interface ThreadLock {
   token: string;
@@ -15,10 +15,13 @@ export interface ThreadRecord {
   title: string;
   memberIds: string[];
   status: ThreadStatus;
-  /** Agent messages that ask for action before the thread pauses. */
-  turnLimit: number;
+  limits: ThreadLimits;
   /** Turns are counted from messages after this number. */
   turnsFromSeq: number;
+  /** Estimated tokens sent to agents in total. */
+  tokensServed: number;
+  /** The total when the limit was last reset. */
+  tokensFrom: number;
   /** The last message whose effect on the status has been applied. */
   settledSeq: number;
   claim?: ThreadClaim;

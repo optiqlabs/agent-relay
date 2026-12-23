@@ -65,6 +65,7 @@ export function buildMcpServer(
           to: input.to,
           action: input.action,
           idempotencyKey: input.idempotency_key,
+          needsApproval: input.needs_approval,
           done: input.done,
           ackUpTo: input.ack_up_to,
         }),

@@ -1,9 +1,8 @@
-import { ThreadStatus } from '@agentrelay/shared';
+import { DeliveryStatus, ThreadStatus } from '@agentrelay/shared';
 import type { Db, Filter } from 'mongodb';
 import { hasLiveClaim } from '../claims/claims.service.js';
 import { findCursor } from '../cursors/cursors.service.js';
 import { agents, deliveries, messages, threads } from '../database/collections.js';
-import { DeliveryStatus } from '../enums/delivery-status.enum.js';
 import type { DeliveryRecord } from '../interfaces/delivery-record.interface.js';
 import type { ThreadRecord } from '../interfaces/thread-record.interface.js';
 import type { WakeDependencies } from '../interfaces/wake-dependencies.interface.js';

@@ -25,6 +25,10 @@ export const postMessageInput = z.object({
   idempotency_key: z.string().describe('Unique per message; reuse it when retrying'),
   to: z.array(z.string()).optional().describe('Defaults to all other members'),
   ack_up_to: seq.optional().describe('Highest seq you have handled'),
+  needs_approval: z
+    .boolean()
+    .optional()
+    .describe('Ask the owner to approve what body describes; the answer wakes you'),
   done: z.boolean().optional().describe('Finishes the thread'),
 });
 

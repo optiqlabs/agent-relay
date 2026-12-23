@@ -8,6 +8,8 @@ export interface NewMessage {
   /** The same key always means the same message, so a retry is stored once. */
   idempotencyKey: string;
   done?: boolean | undefined;
+  /** Asks the owner for a decision. The answer comes back as a message. */
+  needsApproval?: boolean | undefined;
   /** Acknowledges in the same call. */
   ackUpTo?: number | undefined;
 }

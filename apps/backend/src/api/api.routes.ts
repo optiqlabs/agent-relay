@@ -1,0 +1,46 @@
+import { Hono } from 'hono';
+import { bodyLimit } from 'hono/body-limit';
+import { listActivity } from '../activity/activity.service.js';
+import { MAX_REQUEST_BYTES } from '../constants/limits.js';
+import { ActorType } from '../enums/actor-type.enum.js';
+import type { AppDependencies } from '../interfaces/app-dependencies.interface.js';
+import type { AppEnvironment } from '../interfaces/app-environment.interface.js';
+import { search } from '../search/search.service.js';
+import { agentRoutes } from './agents.routes.js';
+import { handleApiError } from './api.errors.js';
+import { requireOwner, requireSameOrigin } from './api.guards.js';
+import * as schemas from './api.schemas.js';
+import { check } from './api.validation.js';
+import { sessionRoutes } from './session.routes.js';
+import { threadRoutes } from './threads.routes.js';
+
+/** The API behind the web app. Everything except the session check needs the owner's sign-in. */
+export function apiRoutes(deps: AppDependencies): Hono<AppEnvironment> {
+  const app = new Hono<AppEnvironment>();
+  app.onError(handleApiError);
+  app.use(async (c, next) => {
+    c.header('Cache-Control', 'no-store');
+    await next();
+  });
+  app.use(requireSameOrigin(deps.config.publicUrl));
+  app.use(bodyLimit({ maxSize: MAX_REQUEST_BYTES }));
+
+  app.route('/session', sessionRoutes(deps));
+  app.use(requireOwner(deps));
+  app.route('/threads', threadRoutes(deps));
+  app.route('/agents', agentRoutes(deps));
+
+  app.get('/search', async (c) => {
+    const { q } = check(schemas.searchQuery, c.req.query());
+    return c.json(await search(deps.db, { type: ActorType.Owner }, { query: q }));
+  });
+
+  app.get('/activity', async (c) => {
+    const { before } = check(schemas.activityQuery, c.req.query());
+    return c.json(await listActivity(deps.db, before));
+  });
+
+  app.all('*', (c) => c.json({ error: 'not_found', message: 'There is no such address' }, 404));
+
+  return app;
+}

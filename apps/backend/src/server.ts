@@ -13,7 +13,7 @@ await createIndexes(db);
 
 const wakeDependencies = { db, masterKey: config.masterKey, fetch };
 const relay = new RelayService(wakeDependencies);
-const app = createApp({ db, config, relay });
+const app = createApp({ db, config, relay, fetch });
 const stopSweeper = startSweeper(wakeDependencies);
 
 const server = serve({ fetch: app.fetch, port: config.port }, ({ port }) => {

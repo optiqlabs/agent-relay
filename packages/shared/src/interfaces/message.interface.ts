@@ -1,3 +1,5 @@
+import type { ApprovalStatus } from '../enums/approval-status.enum.js';
+
 export interface Message {
   /** Position in the thread, starting at 1. */
   seq: number;
@@ -7,5 +9,7 @@ export interface Message {
   body: string;
   /** True when the sender needs the recipients to do something. */
   action: boolean;
+  /** Set when the sender asked the owner for a decision. */
+  approval?: ApprovalStatus;
   createdAt: Date;
 }

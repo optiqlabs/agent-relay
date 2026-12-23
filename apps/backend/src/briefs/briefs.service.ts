@@ -1,6 +1,6 @@
-import { ErrorCode, type Brief } from '@agentrelay/shared';
+import { ErrorCode, type Brief, type BriefVersion } from '@agentrelay/shared';
 import type { Db } from 'mongodb';
-import { MAX_BRIEF_LENGTH } from '../constants/limits.js';
+import { BRIEF_HISTORY_SIZE, MAX_BRIEF_LENGTH } from '../constants/limits.js';
 import { briefs, threads } from '../database/collections.js';
 import { ActorType } from '../enums/actor-type.enum.js';
 import { RelayError } from '../errors/relay.error.js';
@@ -24,6 +24,21 @@ export async function latestBrief(db: Db, threadId: string): Promise<Brief> {
   const record = await briefs(db).findOne({ threadId }, { sort: { version: -1 } });
   if (!record) throw new Error(`Thread ${threadId} has no brief`);
   return { version: record.version, text: record.text };
+}
+
+/** Every version of the brief, newest first. */
+export async function briefHistory(db: Db, threadId: string): Promise<BriefVersion[]> {
+  const found = await briefs(db)
+    .find({ threadId })
+    .sort({ version: -1 })
+    .limit(BRIEF_HISTORY_SIZE)
+    .toArray();
+  return found.map(({ version, text, authorId, createdAt }) => ({
+    version,
+    text,
+    author: authorId,
+    createdAt,
+  }));
 }
 
 /** Saves a new version. Older versions are kept, and a version nobody read is never replaced. */

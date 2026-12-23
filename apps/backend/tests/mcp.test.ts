@@ -17,7 +17,7 @@ let grok: Client;
 beforeAll(async () => {
   database = await testDb();
   await createIndexes(database.db);
-  app = createApp({ db: database.db, config: testConfig(), relay: testRelay(database.db) });
+  app = createApp({ db: database.db, config: testConfig(), relay: testRelay(database.db), fetch });
   claude = await connectAgent(app, database.db, 'claude', AgentKind.Claude);
   grok = await connectAgent(app, database.db, 'grok', AgentKind.Grok);
 });

@@ -21,7 +21,7 @@ beforeAll(async () => {
   app = createApp({
     db: database.db,
     config: testConfig({ frontendDir }),
-    relay: testRelay(database.db),
+    relay: testRelay(database.db), fetch,
   });
 });
 
@@ -51,9 +51,9 @@ describe('frontend', () => {
     expect((await app.request('/assets/old.js')).status).toBe(404);
   });
 
-  it('returns a JSON 404 for an unknown API path', async () => {
+  it('answers an unknown API path with JSON, not the page', async () => {
     const response = await app.request('/api/unknown');
-    expect(response.status).toBe(404);
-    expect(await response.json()).toEqual({ error: 'not_found' });
+    expect(response.status).toBe(401);
+    expect(await response.json()).toMatchObject({ error: 'unauthorized' });
   });
 });
