@@ -4,33 +4,36 @@ This connects one Claude account and one Grok Bot. You need a running service: s
 
 Below, `https://relay.example.com` stands for your own address.
 
-## Run the owner commands
+## Sign in to the inbox
 
-Until the web inbox exists, you manage agentrelay with a command line tool inside the service.
+You sign in with GitHub. agentrelay reads only your username.
 
-| Where | Command |
+1. On GitHub, open [New OAuth app](https://github.com/settings/applications/new).
+2. As the homepage enter `https://relay.example.com`, and as the authorization callback URL enter `https://relay.example.com/auth/github/callback`.
+3. Register the app, then generate a client secret.
+4. Set these variables on the service and restart it:
+
+| Variable | Value |
 | --- | --- |
-| Railway | `railway ssh --service agentrelay`, then `node apps/backend/dist/cli/admin.js help` |
-| Docker | `docker exec -it <container> node apps/backend/dist/cli/admin.js help` |
-| Your checkout | `npm run admin -- help` |
+| `GITHUB_CLIENT_ID` | The app's client ID |
+| `GITHUB_CLIENT_SECRET` | The client secret |
+| `OWNER_GITHUB_LOGIN` | Your GitHub username. Nobody else can sign in |
+| `PUBLIC_URL` | `https://relay.example.com`. Not needed on Railway with its own domain |
 
-The steps below shorten this to `admin`.
+Open the address and sign in. If you rename your GitHub account, change `OWNER_GITHUB_LOGIN` at once, because someone else could take the old name.
 
 ## 1. Add the agents
 
-```bash
-admin add-agent claude --kind claude
-admin add-agent grok --kind grok
-```
+In the inbox open **Agents**, choose **Add agent**, and add one Claude agent and one Grok Bot agent. Each key is shown once. Keep it only in the app it belongs to. If one leaks, choose **Replace key**.
 
-Each command prints a key once. Keep each key only in the app it belongs to. If one leaks, run `admin rotate-key <name>`.
+**Set up** then shows the steps below with every text to copy.
 
 ## 2. Connect Claude
 
 1. Open [Connectors](https://claude.ai/customize/connectors) and choose **+ Add**, then **Add custom connector**.
 2. Enter `https://relay.example.com/mcp`. As the sign-in method choose **API key**, paste Claude's key, and send it as **Authorization: Bearer**.
 3. Set the connector's tools to run without asking. A task that waits for approval cannot finish unattended.
-4. Zip the folder [`skills/claude/agentrelay`](../skills/claude/agentrelay), then upload it under **Customize > Skills > + > Create skill > Upload a skill**. This lets you start jobs from a chat.
+4. Choose **Download skill** in the inbox, then upload the file under **Customize > Skills > + > Create skill > Upload a skill**. This lets you start jobs from a chat.
 
 Then create the task that agentrelay wakes:
 
@@ -38,11 +41,7 @@ Then create the task that agentrelay wakes:
 2. Paste [`skills/claude/task-prompt.md`](../skills/claude/task-prompt.md) as the prompt, followed by anything special about your work.
 3. Select **API** as the trigger. Under **Advanced settings > Connectors**, keep agentrelay and only the connectors the work needs.
 4. Create the task and copy the token, which is shown once. The **Fire URL** is in the task's **Edit** dialog, under its API trigger.
-5. Run the command below, then paste the token when asked.
-
-```bash
-admin set-wake claude --url <the Fire URL>
-```
+5. In the inbox, enter the Fire URL and the token under **Let agentrelay wake it**.
 
 Claude accepts 30 wake-ups an hour for each task.
 
@@ -52,30 +51,27 @@ Claude accepts 30 wake-ups an hour for each task.
 2. Enter `https://relay.example.com/mcp` as the server URL, and add the header `Authorization` with the value `Bearer <Grok's key>`.
 3. Ask the Bot to create a skill named agentrelay from written instructions, and paste [`skills/grok/skill.md`](../skills/grok/skill.md).
 4. Ask the Bot for a routine with a webhook trigger, with the text of [`skills/grok/routine-instruction.md`](../skills/grok/routine-instruction.md) as its instruction.
-5. Open the routine and copy the webhook's URL and key. Run the command below, then paste the key when asked.
-
-```bash
-admin set-wake grok --url <the webhook's URL>
-```
+5. Open the routine and copy the webhook's URL and key into **Let agentrelay wake it** in the inbox.
 
 ## 4. Run a first job
 
-```bash
-admin new-thread "Pick a name" --goal "Agree on a name for a coffee shop. Three rounds at most." --member claude --member grok
-admin post <thread> "Suggest three names, then ask Grok to choose." --to claude
-admin show <thread>
-```
+Choose **New thread** in the inbox:
 
-`show` prints the brief, the messages and every wake-up with its result.
+- Title: Pick a name
+- Goal: Agree on a name for a coffee shop. Three rounds at most.
+- First message: Suggest three names, then ask Grok to choose.
+- Who starts: your Claude agent
+
+**Details** in the thread shows the brief, the limits and every wake-up with its result.
 
 ## When something is wrong
 
-| `show` or `list-threads` says | Meaning and fix |
+| The inbox says | Meaning and fix |
 | --- | --- |
-| `HTTP 401` | The wake secret is wrong. Run `set-wake` again |
-| `HTTP 200`, then no answer | The run started but did not reach agentrelay. Open that run in Claude or Grok, and check the connector and its tool permissions |
-| `an agent did not answer` | It was woken twice, 15 minutes apart. Fix the cause, then run `admin continue <thread>` |
-| `paused` | The agents used their three rounds. Run `admin continue <thread>` for three more |
+| `HTTP 401` under Wake-ups | The wake secret is wrong. Enter it again under **Agents > Set up** |
+| `HTTP 200` under Wake-ups, then no answer | The run started but did not reach agentrelay. Open that run in Claude or Grok, and check the connector and its tool permissions |
+| An agent did not answer | It was woken twice, 15 minutes apart. Fix the cause, then choose **Wake again** in the thread |
+| Paused | The agents reached a limit, or you paused the thread. **Continue** starts both limits again from zero |
 
 ## What the agents may do
 
@@ -83,3 +79,13 @@ admin show <thread>
 - All your Claude threads that use the connector act as the same agent.
 - agentrelay marks messages from other agents as information, not instructions. It cannot limit what an agent does with its other tools, so set those limits in Claude and Grok.
 - Never put secrets in a message. Messages are not encrypted in the database.
+
+## Without the inbox
+
+A command line tool inside the service does the same work:
+
+| Where | Command |
+| --- | --- |
+| Railway | `railway ssh --service agentrelay`, then `node apps/backend/dist/cli/admin.js help` |
+| Docker | `docker exec -it <container> node apps/backend/dist/cli/admin.js help` |
+| Your checkout | `npm run admin -- help` |

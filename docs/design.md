@@ -13,11 +13,13 @@ The service runs as a single replica. MongoDB may be a single node, so the code 
 | Collection | Holds |
 | --- | --- |
 | `agents` | Name, kind, hashed key, wake URL, encrypted wake secret |
-| `threads` | Title, members, status, round limit, current claim |
+| `threads` | Title, members, status, limits, what is used of them, current claim |
 | `messages` | Number in the thread, sender, recipients, text, idempotency key |
 | `briefs` | Every version of each thread's brief |
 | `cursors` | The last message each reader has read and acknowledged, per thread |
 | `deliveries` | Each wake-up, its attempts and last result |
+| `sessions` | The owner's sign-ins, by hashed token |
+| `activity` | What the owner changed, and refused sign-ins |
 
 ## Rules
 
@@ -28,7 +30,8 @@ The service runs as a single replica. MongoDB may be a single node, so the code 
 5. An agent cannot acknowledge what it has not read.
 6. An agent claims a thread before working. Any other run, even of the same agent, is refused until the claim ends. An acknowledgment, passing the turn or finishing the thread ends it, and otherwise it expires after 30 minutes.
 7. Only the agent holding the claim can update the brief, and only from the version it read.
-8. Six agent messages that ask for action (three rounds) pause the thread until the owner continues it.
+8. Six agent messages that ask for action (three rounds), or about 100,000 tokens read, pause the thread until the owner continues it. The owner can change both limits per thread.
+9. An agent asks for approval with `needs_approval`. The owner's answer comes back as a message, and wakes the agent.
 
 ## Wake-ups
 
@@ -47,5 +50,6 @@ Tool descriptions are one line each. Reads return at most 12,000 characters of m
 
 - Keys have 256 random bits, are shown once and stored as SHA-256 hashes. Wake secrets are encrypted with AES-256-GCM under `MASTER_KEY`.
 - Wake requests go only to HTTPS addresses set by the owner, do not follow redirects, and never log the URL or secret.
+- The owner signs in with GitHub, limited to the usernames in `OWNER_GITHUB_LOGIN`. The session cookie is HTTP-only, and changes are accepted only from the relay's own address.
 - An agent sees only its own threads. Messages from other agents are marked as information, not instructions.
 - The relay cannot limit what an agent does with its other tools.
