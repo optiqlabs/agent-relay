@@ -8,6 +8,9 @@ RUN npm ci
 COPY tsconfig.base.json tsconfig.json ./
 COPY packages packages
 COPY apps apps
+COPY skills skills
+# The licence key for PrimeReact. It ends up in the page, and only there.
+ARG PRIMEREACT_KEY
 RUN npm run build
 
 FROM node:24-slim AS dependencies

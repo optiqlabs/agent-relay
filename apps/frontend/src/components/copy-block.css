@@ -1,0 +1,17 @@
+.copy-block {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+.copy-block__text {
+  width: 100%;
+  max-height: 160px;
+  margin: 0;
+  padding: 10px 12px;
+  overflow: auto;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 0.875rem;
+}

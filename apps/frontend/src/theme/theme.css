@@ -2,13 +2,17 @@
   --color-black: #000000;
   --color-white: #ffffff;
   --color-blue: #0b57d0;
+  --color-blue-wash: #e8f0fe;
   --color-text-quiet: #5c5c5c;
   --color-border: #d9d9d9;
   --font-family: 'Google Sans Variable', system-ui, sans-serif;
+  --bar-height: 60px;
 
   color: var(--color-black);
+  color-scheme: light;
   background: var(--color-white);
   font-family: var(--font-family);
+  line-height: 1.5;
 }
 
 * {
@@ -17,4 +21,105 @@
 
 body {
   margin: 0;
+}
+
+h1,
+h2,
+h3,
+p,
+ol,
+ul,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+}
+
+ol,
+ul {
+  list-style: none;
+}
+
+button,
+input,
+textarea {
+  font-family: inherit;
+}
+
+a {
+  color: var(--color-blue);
+}
+
+a:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--color-blue);
+  outline-offset: 2px;
+}
+
+.page {
+  width: 100%;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 32px 24px 64px;
+}
+
+.page__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.page__title {
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.quiet {
+  color: var(--color-text-quiet);
+}
+
+.pre {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.form {
+  display: grid;
+  gap: 18px;
+}
+
+.form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+@media (max-width: 760px) {
+  /* Large enough for a finger. */
+  button.p-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  button.p-button:not(.p-button-icon-only) {
+    padding-inline: 14px;
+  }
+
+  .page {
+    padding: 20px 16px 96px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

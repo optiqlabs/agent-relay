@@ -1,0 +1,32 @@
+.message {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.message[data-from='owner'] {
+  padding: 12px 16px;
+  border-radius: 4px 16px 16px;
+  background: var(--color-blue-wash);
+}
+
+.message__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+}
+
+.message__head time {
+  font-size: 0.875rem;
+}
+
+.message__decided {
+  font-weight: 600;
+}
+
+.message__receipts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}

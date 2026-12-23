@@ -1,0 +1,27 @@
+.details {
+  display: grid;
+  gap: 36px;
+  padding-bottom: 24px;
+}
+
+.details__section {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+
+.details__section > .form,
+.details__section > ul,
+.details__section > p {
+  width: 100%;
+}
+
+.details__title {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.details__entry {
+  padding: 10px 0;
+  border-top: 1px solid var(--color-border);
+}

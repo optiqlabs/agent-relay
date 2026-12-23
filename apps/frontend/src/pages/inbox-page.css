@@ -1,0 +1,24 @@
+.inbox {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+  height: calc(100dvh - var(--bar-height));
+}
+
+.inbox__hint {
+  place-self: center;
+}
+
+@media (max-width: 760px) {
+  .inbox {
+    grid-template-rows: auto;
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+    padding-bottom: calc(60px + env(safe-area-inset-bottom));
+  }
+
+  .inbox__hint,
+  .inbox[data-open='true'] .thread-list {
+    display: none;
+  }
+}

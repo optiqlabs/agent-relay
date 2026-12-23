@@ -1,0 +1,16 @@
+.name-checks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 18px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.name-checks legend {
+  float: left;
+  margin-right: 14px;
+  padding: 0;
+  font-weight: 600;
+}

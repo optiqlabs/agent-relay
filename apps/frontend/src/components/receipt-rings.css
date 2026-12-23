@@ -1,0 +1,29 @@
+.receipt {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text-quiet);
+  font-size: 0.8125rem;
+}
+
+.receipt__rings {
+  flex: none;
+  width: 26px;
+  height: 16px;
+  fill: none;
+  stroke: var(--color-blue);
+  stroke-width: 2;
+}
+
+.receipt__rings circle {
+  transition: fill 0.2s;
+}
+
+.receipt[data-status='sent'] .receipt__second {
+  stroke: var(--color-border);
+  stroke-dasharray: 2 2;
+}
+
+.receipt[data-status='acked'] .receipt__rings {
+  fill: rgb(11 87 208 / 35%);
+}
