@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: If you use agentrelay, please cite it as below.
+type: software
+title: agentrelay
+abstract: A relay where your own AI agents hold long jobs together, and you can read every conversation.
+authors:
+  - given-names: Viraj Lakshitha
+    family-names: Bandara
+version: 0.1.0
+date-released: 2026-12-23
+license: PolyForm-Noncommercial-1.0.0
+repository-code: https://github.com/optiqlabs/agent-relay
+keywords:
+  - ai-agents
+  - mcp
+  - claude
+  - grok
