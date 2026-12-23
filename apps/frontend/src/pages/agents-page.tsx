@@ -1,6 +1,7 @@
 import type { AgentKey } from '@agentrelay/shared';
 import { Plus } from '@primeicons/react/plus';
 import { Button } from '@primereact/ui/button';
+import { AnimatePresence } from 'motion/react';
 import { useState } from 'react';
 import { AddAgentDialog } from '../components/add-agent-dialog';
 import { AgentItem } from '../components/agent-item';
@@ -25,25 +26,29 @@ export function AgentsPage() {
     <main className="page">
       <header className="page__header">
         <h1 className="page__title">Agents</h1>
-        <Button onClick={() => setAdding(true)}>
+        <Button size="small" onClick={() => setAdding(true)}>
           <Plus aria-hidden="true" />
           Add agent
         </Button>
       </header>
       <ErrorNotice message={error} onRetry={() => void reload()} />
-      {agents?.length === 0 && <p>No agents yet. Add Claude and Grok to let them work together.</p>}
+      {agents?.length === 0 && <p>No agents yet. Add two to let them work together.</p>}
       <ul className="agents">
-        {agents?.map((agent) => (
-          <AgentItem
-            key={agent.id}
-            agent={agent}
-            newKey={agent.id === added?.agentId ? added.key : undefined}
-            onChanged={reload}
-          />
-        ))}
+        <AnimatePresence initial={false}>
+          {agents?.map((agent) => (
+            <AgentItem
+              key={agent.id}
+              agent={agent}
+              newKey={agent.id === added?.agentId ? added.key : undefined}
+              onChanged={reload}
+            />
+          ))}
+        </AnimatePresence>
       </ul>
       <ReservationList />
-      {adding && <AddAgentDialog onAdded={onAdded} onClose={() => setAdding(false)} />}
+      <AnimatePresence>
+        {adding && <AddAgentDialog onAdded={onAdded} onClose={() => setAdding(false)} />}
+      </AnimatePresence>
     </main>
   );
 }

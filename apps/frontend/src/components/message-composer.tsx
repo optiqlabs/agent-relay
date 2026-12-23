@@ -39,18 +39,20 @@ export function MessageComposer({
         aria-label="Message"
         placeholder="Write to your agents"
         required
-        rows={2}
+        rows={1}
         autoResize
         maxLength={20000}
         value={body}
         onChange={(event: ChangeEvent<HTMLTextAreaElement>) => setBody(event.currentTarget.value)}
       />
-      <Attachments threadId={threadId} files={files} onChanged={onChanged} />
       <ErrorNotice message={error} />
       <div className="composer__options">
         <NameChecks legend="To" agentIds={members} selected={to} onChange={setTo} />
+      </div>
+      <div className="composer__options">
+        <Attachments threadId={threadId} files={files} onChanged={onChanged} />
         <CheckField label="Wake them to act on it" checked={action} onChange={setAction} />
-        <Button type="submit" disabled={busy || !body.trim() || to.length === 0}>
+        <Button type="submit" size="small" disabled={busy || !body.trim() || to.length === 0}>
           Send
         </Button>
       </div>

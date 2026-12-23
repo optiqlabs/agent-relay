@@ -1,27 +1,24 @@
 .agent {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr);
-  gap: 4px 16px;
-  padding: 20px 0;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  gap: 0 14px;
+  align-items: center;
+  padding: 12px 0;
   border-top: 1px solid var(--color-border);
 }
 
 .agent__logo {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
-  font-size: 1.375rem;
+  font-size: 1.5714rem;
 }
 
 .agent[data-revoked='true'] .agent__logo {
-  color: var(--color-text-quiet);
+  opacity: 0.35;
 }
 
 .agent__name {
-  font-size: 1.125rem;
+  font-size: 1rem;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
@@ -29,19 +26,16 @@
 .agent__state {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 16px;
+  gap: 0 14px;
+  font-size: var(--text-small);
+}
+
+.agent__problem {
+  color: var(--color-black);
+  font-weight: 500;
 }
 
 .agent__actions {
   display: flex;
-  flex-wrap: wrap;
-  grid-column: 2;
   gap: 4px;
-  margin-top: 8px;
-}
-
-@media (max-width: 760px) {
-  .agent__actions {
-    grid-column: 1 / -1;
-  }
 }

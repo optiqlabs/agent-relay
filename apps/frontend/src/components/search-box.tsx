@@ -34,7 +34,7 @@ export function SearchBox({ value, onChange }: SearchBoxProps) {
         type="text"
         enterKeyHint="search"
         aria-label="Search threads, messages and files"
-        placeholder="Search threads, messages, files"
+        placeholder="Search"
         maxLength={200}
         value={value}
         onChange={(event: ChangeEvent<HTMLInputElement>) => onChange(event.currentTarget.value)}

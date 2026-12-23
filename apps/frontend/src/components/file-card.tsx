@@ -3,6 +3,7 @@ import { Download } from '@primeicons/react/download';
 import { Eye } from '@primeicons/react/eye';
 import { File } from '@primeicons/react/file';
 import { Button } from '@primereact/ui/button';
+import { AnimatePresence } from 'motion/react';
 import { useState } from 'react';
 import type { FileCardProps } from '../interfaces/file-card-props.interface';
 import { downloadAddress, previewAddress } from '../services/files.service';
@@ -41,18 +42,21 @@ export function FileCard({ file, note, children }: FileCardProps) {
           <Button
             type="button"
             size="small"
-            variant="outlined"
+            variant="text"
+            severity="secondary"
+            iconOnly
+            title="View"
             aria-label={`View ${name}`}
             onClick={() => setViewing(true)}
           >
-            <Eye aria-hidden="true" />
-            View
+            <Eye />
           </Button>
         )}
         <Button
           as="a"
           size="small"
           variant="text"
+          severity="secondary"
           iconOnly
           href={downloadAddress(id)}
           aria-label={`Download ${name}`}
@@ -62,7 +66,9 @@ export function FileCard({ file, note, children }: FileCardProps) {
         </Button>
         {children}
       </div>
-      {viewing && <FileViewer file={file} onClose={() => setViewing(false)} />}
+      <AnimatePresence>
+        {viewing && <FileViewer file={file} onClose={() => setViewing(false)} />}
+      </AnimatePresence>
     </div>
   );
 }

@@ -24,4 +24,6 @@ export const removeWake = (agentId: string) => request('DELETE', `${path(agentId
 export const testWake = (agentId: string) =>
   request<Serialized<WakeResult>>('POST', `${path(agentId)}/wake/test`);
 
-export const revokeAgent = (agentId: string) => request('DELETE', path(agentId));
+export const revokeAgent = (agentId: string) => request('POST', `${path(agentId)}/revoke`);
+
+export const deleteAgent = (agentId: string) => request('DELETE', path(agentId));

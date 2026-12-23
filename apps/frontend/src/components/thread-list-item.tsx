@@ -1,5 +1,6 @@
 import { ThreadStatus, type InboxThread, type Serialized } from '@agentrelay/shared';
 import { ExclamationTriangle } from '@primeicons/react/exclamation-triangle';
+import { m } from 'motion/react';
 import { NavLink } from 'react-router';
 import { useAgents } from '../hooks/use-agents';
 import { joinNames } from '../utils/list.util';
@@ -14,7 +15,7 @@ export function ThreadListItem({ thread }: { thread: Serialized<InboxThread> }) 
   const { approvals, silent, waitingFor } = thread;
 
   return (
-    <li>
+    <m.li layout="position" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
       <NavLink
         to={`/threads/${threadId}`}
         className={({ isActive }) => (isActive ? 'thread-item is-active' : 'thread-item')}
@@ -22,19 +23,18 @@ export function ThreadListItem({ thread }: { thread: Serialized<InboxThread> }) 
       >
         <span className="thread-item__top">
           <span className="thread-item__title">{title}</span>
+          <span className="thread-item__members">
+            {agents
+              .filter(({ id }) => members.includes(id))
+              .map(({ id, kind, name }) => (
+                <span key={id} title={name}>
+                  <AgentLogo kind={kind} />
+                </span>
+              ))}
+          </span>
           <time className="thread-item__time" dateTime={updatedAt}>
             {shortTime(updatedAt)}
           </time>
-        </span>
-        <span className="thread-item__members">
-          {agents
-            .filter(({ id }) => members.includes(id))
-            .map(({ id, kind, name }) => (
-              <span key={id} className="agent-name">
-                <AgentLogo kind={kind} />
-                {name}
-              </span>
-            ))}
         </span>
         <span className="thread-item__snippet">
           {lastMessage
@@ -54,6 +54,6 @@ export function ThreadListItem({ thread }: { thread: Serialized<InboxThread> }) 
           {unread > 0 && <span className="thread-item__count">{unread} new</span>}
         </span>
       </NavLink>
-    </li>
+    </m.li>
   );
 }

@@ -6,12 +6,12 @@
 
 .search-box input {
   width: 100%;
-  padding-inline: 38px;
+  padding-inline: 32px;
 }
 
 .search-box__icon {
   position: absolute;
-  left: 12px;
+  left: 10px;
   color: var(--color-text-quiet);
   pointer-events: none;
 }

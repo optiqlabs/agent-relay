@@ -1,5 +1,6 @@
 import { Trash } from '@primeicons/react/trash';
 import { Button } from '@primereact/ui/button';
+import { AnimatePresence } from 'motion/react';
 import { useState } from 'react';
 import type { RemoveButtonProps } from '../interfaces/remove-button-props.interface';
 import { ConfirmDialog } from './confirm-dialog';
@@ -24,18 +25,20 @@ export function RemoveButton({ label, title, text, onRemove }: RemoveButtonProps
       >
         <Trash />
       </Button>
-      {asking && (
-        <ConfirmDialog
-          title={title}
-          text={`${text} ${SECRET_HINT}`}
-          action="Remove"
-          onConfirm={async () => {
-            await onRemove();
-            setAsking(false);
-          }}
-          onClose={() => setAsking(false)}
-        />
-      )}
+      <AnimatePresence>
+        {asking && (
+          <ConfirmDialog
+            title={title}
+            text={`${text} ${SECRET_HINT}`}
+            action="Remove"
+            onConfirm={async () => {
+              await onRemove();
+              setAsking(false);
+            }}
+            onClose={() => setAsking(false)}
+          />
+        )}
+      </AnimatePresence>
     </>
   );
 }

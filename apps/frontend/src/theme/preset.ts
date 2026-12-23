@@ -20,16 +20,15 @@ export const preset = definePreset(Aura, {
       activeColor: '#062e6f',
     },
     focusRing: { width: '2px', color: BLUE },
-    // Phones zoom into a field whose text is smaller than this.
     formField: {
       fontSize: '1rem',
-      paddingX: '0.75rem',
-      paddingY: '0.5rem',
+      paddingX: '0.7143rem',
+      paddingY: '0.4286rem',
       color: '#000000',
-      placeholderColor: '#5c5c5c',
+      placeholderColor: '#5f6670',
       invalidBorderColor: '#000000',
     },
-    text: { color: '#000000', hoverColor: '#000000', mutedColor: '#5c5c5c' },
+    text: { color: '#000000', hoverColor: '#000000', mutedColor: '#5f6670' },
   },
   components: {
     message: { error: blackOnWhite, info: blackOnWhite },

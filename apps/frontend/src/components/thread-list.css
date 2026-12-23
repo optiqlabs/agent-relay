@@ -1,3 +1,9 @@
+.thread-list {
+  display: grid;
+  gap: 1px;
+  padding: 4px 8px 16px;
+}
+
 .thread-list__empty {
-  padding: 24px 16px;
+  padding: 20px 12px;
 }

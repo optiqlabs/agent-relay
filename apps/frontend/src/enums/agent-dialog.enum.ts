@@ -4,4 +4,5 @@ export enum AgentDialog {
   Edit = 'edit',
   Key = 'key',
   Revoke = 'revoke',
+  Delete = 'delete',
 }

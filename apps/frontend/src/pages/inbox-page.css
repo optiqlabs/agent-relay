@@ -1,13 +1,14 @@
 .inbox {
   display: grid;
   grid-template-rows: minmax(0, 1fr);
-  grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
-  height: calc(100dvh - var(--bar-height));
+  grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
+  height: 100dvh;
 }
 
 .inbox__list {
   overflow-y: auto;
   border-right: 1px solid var(--color-border);
+  scrollbar-width: thin;
 }
 
 .inbox__hint {
@@ -19,7 +20,7 @@
     grid-template-rows: auto;
     grid-template-columns: minmax(0, 1fr);
     height: auto;
-    padding-bottom: calc(60px + env(safe-area-inset-bottom));
+    padding-bottom: calc(54px + env(safe-area-inset-bottom));
   }
 
   .inbox__list {

@@ -1,8 +1,10 @@
-import { Bolt } from '@primeicons/react/bolt';
 import { File } from '@primeicons/react/file';
 import { History } from '@primeicons/react/history';
 import { Inbox } from '@primeicons/react/inbox';
+import { SignOut } from '@primeicons/react/sign-out';
+import { Users } from '@primeicons/react/users';
 import { Button } from '@primereact/ui/button';
+import { m } from 'motion/react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import logo from '../assets/logo/agentrelay-logo-black.svg';
 import { useAction } from '../hooks/use-action';
@@ -14,13 +16,14 @@ import './app-layout.css';
 const LINKS = [
   { to: '/', label: 'Inbox', Icon: Inbox },
   { to: '/files', label: 'Files', Icon: File },
-  { to: '/agents', label: 'Agents', Icon: Bolt },
+  { to: '/agents', label: 'Agents', Icon: Users },
   { to: '/activity', label: 'Activity', Icon: History },
 ];
 
 export function AppLayout({ login, onSignedOut }: AppLayoutProps) {
   const { busy, error, run } = useAction();
-  const inThread = useLocation().pathname.startsWith('/threads/');
+  const { pathname } = useLocation();
+  const section = pathname.startsWith('/threads/') ? '/' : pathname;
 
   return (
     <div className="layout">
@@ -33,28 +36,34 @@ export function AppLayout({ login, onSignedOut }: AppLayoutProps) {
             <NavLink
               key={to}
               to={to}
-              className={({ isActive }) =>
-                isActive || (to === '/' && inThread) ? 'layout__link is-active' : 'layout__link'
-              }
+              className={to === section ? 'layout__link is-active' : 'layout__link'}
             >
+              {to === section && <m.span className="layout__marker" layoutId="section" />}
               <Icon aria-hidden="true" />
               {label}
             </NavLink>
           ))}
         </nav>
-        <Button
-          className="layout__sign-out"
-          size="small"
-          variant="text"
-          disabled={busy}
-          aria-label={`Sign out ${login}`}
-          onClick={() => void run(async () => signOut().then(onSignedOut))}
-        >
-          Sign out
-        </Button>
+        <div className="layout__account">
+          <span className="layout__login">{login}</span>
+          <Button
+            size="small"
+            variant="text"
+            severity="secondary"
+            iconOnly
+            disabled={busy}
+            aria-label={`Sign out ${login}`}
+            title="Sign out"
+            onClick={() => void run(async () => signOut().then(onSignedOut))}
+          >
+            <SignOut />
+          </Button>
+        </div>
       </header>
-      <ErrorNotice message={error} />
-      <Outlet />
+      <div className="layout__content" key={section}>
+        <ErrorNotice message={error} />
+        <Outlet />
+      </div>
     </div>
   );
 }

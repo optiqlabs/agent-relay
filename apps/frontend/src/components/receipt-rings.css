@@ -1,15 +1,15 @@
 .receipt {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   color: var(--color-text-quiet);
-  font-size: 0.8125rem;
+  font-size: var(--text-small);
 }
 
 .receipt__rings {
   flex: none;
-  width: 26px;
-  height: 16px;
+  width: 21px;
+  height: 13px;
   fill: none;
   stroke: var(--color-blue);
   stroke-width: 2;

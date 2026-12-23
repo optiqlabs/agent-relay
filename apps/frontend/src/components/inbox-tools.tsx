@@ -1,5 +1,6 @@
 import { Plus } from '@primeicons/react/plus';
 import { Button } from '@primereact/ui/button';
+import { AnimatePresence } from 'motion/react';
 import { useState } from 'react';
 import { INBOX_FILTERS } from '../constants/inbox-filters';
 import { useAgents } from '../hooks/use-agents';
@@ -21,7 +22,17 @@ export function InboxTools(props: InboxToolsProps) {
 
   return (
     <div className="inbox-tools">
-      <SearchBox value={text} onChange={onText} />
+      <div className="inbox-tools__top">
+        <SearchBox value={text} onChange={onText} />
+        <Button
+          iconOnly
+          aria-label="New thread"
+          title="New thread"
+          onClick={() => setCreating(true)}
+        >
+          <Plus />
+        </Button>
+      </div>
       <div className="inbox-tools__filters">
         {/* The search looks through all threads, whatever their state. */}
         {!text.trim() && (
@@ -29,13 +40,9 @@ export function InboxTools(props: InboxToolsProps) {
         )}
         <SelectField label="Agent" value={agent} options={agentOptions} onChange={onAgent} />
       </div>
-      {!text.trim() && (
-        <Button onClick={() => setCreating(true)}>
-          <Plus aria-hidden="true" />
-          New thread
-        </Button>
-      )}
-      {creating && <NewThreadDialog agents={agents} onClose={() => setCreating(false)} />}
+      <AnimatePresence>
+        {creating && <NewThreadDialog agents={agents} onClose={() => setCreating(false)} />}
+      </AnimatePresence>
     </div>
   );
 }

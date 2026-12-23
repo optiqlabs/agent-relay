@@ -21,6 +21,7 @@ const LABELS: Record<ActivityEvent, string> = {
   [ActivityEvent.AgentChanged]: 'Agent changed',
   [ActivityEvent.KeyRotated]: 'Key replaced',
   [ActivityEvent.AgentRevoked]: 'Agent revoked',
+  [ActivityEvent.AgentDeleted]: 'Agent deleted',
   [ActivityEvent.WakeChanged]: 'Webhook changed',
   [ActivityEvent.WakeRemoved]: 'Webhook removed',
   [ActivityEvent.WakeTested]: 'Webhook tested',

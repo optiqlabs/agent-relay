@@ -1,7 +1,7 @@
 .archive {
   display: grid;
-  gap: 12px;
-  margin-bottom: 24px;
+  gap: 8px;
+  margin-bottom: 16px;
 }
 
 .archive__row {

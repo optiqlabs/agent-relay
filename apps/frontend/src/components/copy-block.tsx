@@ -1,3 +1,4 @@
+import { Check } from '@primeicons/react/check';
 import { Button } from '@primereact/ui/button';
 import { useState } from 'react';
 import type { CopyBlockProps } from '../interfaces/copy-block-props.interface';
@@ -21,7 +22,8 @@ export function CopyBlock({ action, text }: CopyBlockProps) {
       <pre className="copy-block__text pre" tabIndex={0}>
         {text}
       </pre>
-      <Button size="small" variant="outlined" onClick={() => void copy()}>
+      <Button size="small" variant="outlined" severity="secondary" onClick={() => void copy()}>
+        {state === 'copied' && <Check aria-hidden="true" />}
         {state === 'copied' ? 'Copied' : action}
       </Button>
       {state === 'failed' && (

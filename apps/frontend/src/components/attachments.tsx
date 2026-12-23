@@ -61,7 +61,8 @@ export function Attachments({ threadId, files, onChanged }: AttachmentsProps) {
       <Button
         type="button"
         size="small"
-        variant="outlined"
+        variant="text"
+        severity="secondary"
         disabled={busy}
         onClick={() => input.current?.click()}
       >

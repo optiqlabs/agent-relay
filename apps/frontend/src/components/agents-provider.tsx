@@ -7,11 +7,16 @@ const REFRESH_MS = 30_000;
 
 /** Loads the agents once for all pages, so that every page can show their names and logos. */
 export function AgentsProvider({ children }: { children: ReactNode }) {
-  const { data: agents, error, reload } = usePolled(fetchAgents, REFRESH_MS);
+  const { data, error, reload } = usePolled(fetchAgents, REFRESH_MS);
   const directory = useMemo(() => {
-    const names = new Map(agents?.map(({ id, name }) => [id, name]));
-    const nameOf = (id: string) => (id === 'owner' ? 'you' : (names.get(id) ?? id));
-    return { agents, error, reload, nameOf };
-  }, [agents, error, reload]);
+    const known = new Map(data?.map((agent) => [agent.id, agent]));
+    const nameOf = (id: string) => {
+      if (id === 'owner') return 'you';
+      const agent = known.get(id);
+      return agent?.deleted ? `${agent.name} (deleted)` : (agent?.name ?? id);
+    };
+    const kindOf = (id: string) => known.get(id)?.kind;
+    return { agents: data?.filter(({ deleted }) => !deleted), error, reload, nameOf, kindOf };
+  }, [data, error, reload]);
   return <AgentsContext value={directory}>{children}</AgentsContext>;
 }

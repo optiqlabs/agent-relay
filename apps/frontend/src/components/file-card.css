@@ -1,25 +1,25 @@
 .file-card {
   display: grid;
-  grid-template-columns: 48px minmax(0, 1fr) auto;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
   gap: 12px;
   align-items: center;
-  max-width: 560px;
-  padding: 10px;
+  max-width: 480px;
+  padding: 6px 8px;
   border: 1px solid var(--color-border);
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--color-white);
 }
 
 .file-card__picture {
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
+  width: 36px;
+  height: 36px;
   overflow: hidden;
   border-radius: 6px;
   background: var(--color-blue-wash);
   color: var(--color-blue);
-  font-size: 0.75rem;
+  font-size: 0.7143rem;
   font-weight: 700;
 }
 
@@ -31,7 +31,7 @@
 
 .file-card__text {
   min-width: 0;
-  font-size: 0.875rem;
+  font-size: var(--text-small);
   overflow-wrap: anywhere;
 }
 
@@ -47,15 +47,17 @@
 
 .file-cards {
   display: grid;
-  gap: 8px;
+  gap: 6px;
 }
 
-@media (max-width: 760px) {
-  .file-card {
-    grid-template-columns: 48px minmax(0, 1fr);
-  }
+/* A list of all files needs no frame around each one. */
+.page .file-cards {
+  gap: 0;
+}
 
-  .file-card__actions {
-    grid-column: 2;
-  }
+.page .file-card {
+  max-width: none;
+  padding: 10px 0;
+  border-width: 1px 0 0;
+  border-radius: 0;
 }

@@ -1,12 +1,12 @@
 .details {
   display: grid;
-  gap: 36px;
+  gap: 28px;
   padding-bottom: 24px;
 }
 
 .details__section {
   display: grid;
-  gap: 12px;
+  gap: 10px;
   justify-items: start;
 }
 
@@ -17,12 +17,12 @@
 }
 
 .details__title {
-  font-size: 1.125rem;
+  font-size: 1rem;
   font-weight: 600;
 }
 
 .details__entry {
-  padding: 10px 0;
+  padding: 8px 0;
   border-top: 1px solid var(--color-border);
 }
 

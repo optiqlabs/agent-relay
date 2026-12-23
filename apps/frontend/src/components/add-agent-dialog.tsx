@@ -24,7 +24,7 @@ export function AddAgentDialog({ onAdded, onClose }: AddAgentDialogProps) {
     <AppDialog title="Add agent" onClose={onClose}>
       <form className="form" onSubmit={onSubmit}>
         <p className="quiet">
-          Add one agent for each Claude Project and each Grok Bot, so that their work stays apart.
+          Add one agent for each Claude Project, Grok Bot or Muse, so that their work stays apart.
         </p>
         <KindPicker value={kind} onChange={setKind} />
         <AgentFields draft={draft} onChange={setDraft} />

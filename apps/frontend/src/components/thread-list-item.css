@@ -1,31 +1,30 @@
 .thread-item {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 2px;
-  padding: 12px 16px;
-  border-top: 1px solid var(--color-border);
+  gap: 1px;
+  padding: 8px 10px;
+  border-radius: 8px;
   color: var(--color-black);
   text-decoration: none;
+  transition: background-color 0.15s;
 }
 
-.thread-item:hover,
+.thread-item:hover {
+  background: var(--color-side);
+}
+
 .thread-item.is-active {
   background: var(--color-blue-wash);
 }
 
-.thread-item.is-active {
-  box-shadow: inset 4px 0 0 var(--color-blue);
-}
-
 .thread-item:focus-visible {
-  outline-offset: -3px;
+  outline-offset: -2px;
 }
 
 .thread-item__top {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
+  align-items: center;
+  gap: 8px;
 }
 
 .thread-item__title,
@@ -33,6 +32,11 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.thread-item__title {
+  flex: 1;
+  font-weight: 500;
 }
 
 .thread-item[data-unread='true'] .thread-item__title {
@@ -43,7 +47,7 @@
 .thread-item__snippet,
 .thread-item__state {
   color: var(--color-text-quiet);
-  font-size: 0.875rem;
+  font-size: var(--text-small);
 }
 
 .thread-item__time {
@@ -54,7 +58,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 12px;
+  gap: 2px 10px;
 }
 
 .thread-item__state:empty {
@@ -64,19 +68,24 @@
 .thread-item__decision,
 .thread-item__count {
   color: var(--color-blue);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .thread-item__alert {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   color: var(--color-black);
+  font-weight: 500;
 }
 
 .thread-item__members {
   display: flex;
-  flex-wrap: wrap;
-  gap: 2px 12px;
-  font-size: 0.8125rem;
+  flex: none;
+  gap: 4px;
+  font-size: 0.8571rem;
+}
+
+.thread-item__members > span {
+  display: flex;
 }

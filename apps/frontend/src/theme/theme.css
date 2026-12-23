@@ -2,17 +2,22 @@
   --color-black: #000000;
   --color-white: #ffffff;
   --color-blue: #0b57d0;
-  --color-blue-wash: #e8f0fe;
-  --color-text-quiet: #5c5c5c;
-  --color-border: #d9d9d9;
+  --color-blue-wash: #ebf2fe;
+  --color-side: #f7f9fc;
+  --color-text-quiet: #5f6670;
+  --color-border: #e4e8ee;
   --font-family: 'Google Sans Variable', system-ui, sans-serif;
-  --bar-height: 60px;
+  --text-small: 0.8571rem;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
 
   color: var(--color-black);
   color-scheme: light;
   background: var(--color-white);
   font-family: var(--font-family);
+  /* One step below the browser's size. PrimeReact follows, because it measures in rem. */
+  font-size: 87.5%;
   line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
 
 * {
@@ -58,9 +63,9 @@ summary:focus-visible {
 
 .page {
   width: 100%;
-  max-width: 860px;
+  max-width: 760px;
   margin: 0 auto;
-  padding: 32px 24px 64px;
+  padding: 28px 24px 56px;
 }
 
 .page__header {
@@ -69,12 +74,14 @@ summary:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 24px;
+  min-height: 32px;
+  margin-bottom: 16px;
 }
 
 .page__title {
-  font-size: 1.75rem;
+  font-size: 1.2857rem;
   font-weight: 600;
+  letter-spacing: -0.01em;
   line-height: 1.2;
 }
 
@@ -89,7 +96,7 @@ summary:focus-visible {
 
 .form {
   display: grid;
-  gap: 18px;
+  gap: 14px;
 }
 
 .form__actions {
@@ -99,11 +106,65 @@ summary:focus-visible {
   gap: 8px;
 }
 
+/* Dialogs scroll without a bar. A line at an edge says that there is more behind it. */
+.p-dialog-content,
+.p-drawer-content {
+  background:
+    linear-gradient(var(--color-white) 40%, transparent) top / 100% 24px no-repeat local,
+    linear-gradient(transparent, var(--color-white) 60%) bottom / 100% 24px no-repeat local,
+    linear-gradient(var(--color-border), var(--color-border)) top / 100% 1px no-repeat scroll,
+    linear-gradient(var(--color-border), var(--color-border)) bottom / 100% 1px no-repeat scroll;
+}
+
+.p-dialog-content,
+.p-drawer-content,
+.p-dialog-content *,
+.p-drawer-content * {
+  scrollbar-width: none;
+}
+
+.p-dialog-content::-webkit-scrollbar,
+.p-drawer-content::-webkit-scrollbar,
+.p-dialog-content *::-webkit-scrollbar,
+.p-drawer-content *::-webkit-scrollbar {
+  display: none;
+}
+
+/* The lines end at the round corners of the dialog. */
+.p-dialog-content {
+  border-radius: 0 0 11px 11px;
+}
+
+.p-dialog-enter-active,
+.p-dialog-leave-active,
+.p-drawer-enter-active,
+.p-drawer-leave-active {
+  animation-duration: 0.2s;
+}
+
+.p-button {
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s,
+    transform 0.1s;
+}
+
+.p-button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
 @media (max-width: 760px) {
-  /* Large enough for a finger. */
+  /* Phones zoom into a field whose text is smaller than this. */
+  input.p-inputtext,
+  textarea.p-textarea {
+    font-size: 16px;
+  }
+
+  /* Large enough for a finger, with the space around them. */
   button.p-button {
-    min-width: 44px;
-    min-height: 44px;
+    min-width: 38px;
+    min-height: 38px;
   }
 
   button.p-button:not(.p-button-icon-only) {
@@ -111,7 +172,7 @@ summary:focus-visible {
   }
 
   .page {
-    padding: 20px 16px 96px;
+    padding: 16px 16px 88px;
   }
 }
 

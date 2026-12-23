@@ -1,5 +1,6 @@
 import type { InboxThread, Serialized } from '@agentrelay/shared';
 import { Button } from '@primereact/ui/button';
+import { AnimatePresence } from 'motion/react';
 import { useCallback, useState } from 'react';
 import { EMPTY_INBOX } from '../constants/inbox-filters';
 import { useAction } from '../hooks/use-action';
@@ -40,10 +41,12 @@ export function ThreadList({ filter, agent }: ThreadListProps) {
       {data && threads.length === 0 && (
         <p className="thread-list__empty quiet">{EMPTY_INBOX[filter]}</p>
       )}
-      <ul className="thread-list__items">
-        {threads.map((thread) => (
-          <ThreadListItem key={thread.threadId} thread={thread} />
-        ))}
+      <ul className="thread-list">
+        <AnimatePresence initial={false}>
+          {threads.map((thread) => (
+            <ThreadListItem key={thread.threadId} thread={thread} />
+          ))}
+        </AnimatePresence>
       </ul>
       {hasMore && (
         <Button variant="text" disabled={more.busy} onClick={() => void more.run(loadOlder)}>

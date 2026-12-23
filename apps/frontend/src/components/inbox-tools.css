@@ -3,14 +3,31 @@
   top: 0;
   z-index: 1;
   display: grid;
-  gap: 8px;
-  padding: 16px;
+  gap: 6px;
+  padding: 12px 12px 6px;
   background: var(--color-white);
 }
 
-.inbox-tools__filters {
+.inbox-tools__top {
   display: grid;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
-  gap: 8px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+}
+
+.inbox-tools__filters {
+  display: flex;
+  gap: 4px;
+}
+
+/* The filters stay quiet until they are used. */
+.inbox-tools__filters .p-select {
+  min-width: 0;
+  border-color: transparent;
+  color: var(--color-text-quiet);
+  font-size: var(--text-small);
+  box-shadow: none;
+}
+
+.inbox-tools__filters .p-select:hover {
+  background: var(--color-side);
 }
