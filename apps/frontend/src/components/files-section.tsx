@@ -8,7 +8,7 @@ import { RemoveFileButton } from './remove-file-button';
 export function FilesSection({ files, onChanged }: FilesSectionProps) {
   const { nameOf } = useAgents();
   return (
-    <ul className="file-cards">
+    <ul className="grid gap-2">
       {files.map((file) => (
         <li key={file.id}>
           <FileCard

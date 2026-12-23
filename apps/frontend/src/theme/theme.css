@@ -1,218 +1,70 @@
-:root {
-  --color-black: #000000;
-  --color-white: #ffffff;
-  --color-blue: #0b57d0;
-  --color-blue-wash: #ebf2fe;
-  --color-side: #f7f9fc;
-  --color-text-quiet: #5f6670;
-  --color-border: #e4e8ee;
-  --font-family: 'Google Sans Variable', system-ui, sans-serif;
-  --text-small: 0.8571rem;
-  --ease: cubic-bezier(0.2, 0, 0, 1);
+@import '@agentrelay/ui/tokens.css';
 
-  color: var(--color-black);
-  color-scheme: light;
-  background: var(--color-white);
-  font-family: var(--font-family);
-  /* One step below the browser's size. PrimeReact follows, because it measures in rem. */
-  font-size: 87.5%;
-  line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
-}
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-}
-
-h1,
-h2,
-h3,
-p,
-ol,
-ul,
-dl,
-dd {
-  margin: 0;
-  padding: 0;
-}
-
-ol,
-ul {
-  list-style: none;
-}
-
-button,
-input,
-textarea {
-  font-family: inherit;
-}
-
-a {
-  color: var(--color-blue);
-}
-
-a:focus-visible,
-summary:focus-visible {
-  outline: 2px solid var(--color-blue);
-  outline-offset: 2px;
-}
-
-/* The same frame as the inbox: a bar at the top, and the content over the full width. */
-.page {
-  display: flex;
-  flex-direction: column;
-  height: 100dvh;
-}
-
-.page__header {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 53px;
-  padding: 8px 20px 8px 28px;
-  border-bottom: 1px solid var(--color-border);
-}
-
-.page__title {
-  font-size: 1.0714rem;
-  font-weight: 600;
-  line-height: 1.35;
-}
-
-.page__body {
-  flex: 1;
-  overflow-y: auto;
-  padding-bottom: 40px;
-  scrollbar-width: thin;
-}
-
-.page__section {
-  padding: 32px 28px 8px;
-}
-
-.page__note {
-  padding: 16px 28px;
-}
-
-.quiet {
-  color: var(--color-text-quiet);
-}
-
-.pre {
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
-}
-
-.form {
-  display: grid;
-  gap: 14px;
-}
-
-.form__actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px;
-}
-
-/* Dialogs scroll without a bar. A line at an edge says that there is more behind it. */
-.p-dialog-content,
-.p-drawer-content {
-  background:
-    linear-gradient(var(--color-white) 40%, transparent) top / 100% 24px no-repeat local,
-    linear-gradient(transparent, var(--color-white) 60%) bottom / 100% 24px no-repeat local,
-    linear-gradient(var(--color-border), var(--color-border)) top / 100% 1px no-repeat scroll,
-    linear-gradient(var(--color-border), var(--color-border)) bottom / 100% 1px no-repeat scroll;
-}
-
-.p-dialog-content,
-.p-drawer-content,
-.p-dialog-content *,
-.p-drawer-content * {
-  scrollbar-width: none;
-}
-
-.p-dialog-content::-webkit-scrollbar,
-.p-drawer-content::-webkit-scrollbar,
-.p-dialog-content *::-webkit-scrollbar,
-.p-drawer-content *::-webkit-scrollbar {
-  display: none;
-}
-
-/* The lines end at the round corners of the dialog. */
-.p-dialog-content {
-  border-radius: 0 0 11px 11px;
-}
-
-.p-dialog-enter-active,
-.p-dialog-leave-active,
-.p-drawer-enter-active,
-.p-drawer-leave-active {
-  animation-duration: 0.2s;
-}
-
-.p-button {
-  transition:
-    background-color 0.15s,
-    border-color 0.15s,
-    color 0.15s,
-    transform 0.1s;
-}
-
-.p-button:active:not(:disabled) {
-  transform: scale(0.97);
-}
-
-@media (max-width: 760px) {
-  /* Phones zoom into a field whose text is smaller than this. */
-  input.p-inputtext,
-  textarea.p-textarea {
-    font-size: 16px;
+@layer base {
+  * {
+    @apply border-border;
   }
 
-  /* Large enough for a finger, with the space around them. */
-  button.p-button {
-    min-width: 38px;
-    min-height: 38px;
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    color-scheme: light;
   }
 
-  button.p-button:not(.p-button-icon-only) {
-    padding-inline: 14px;
+  body {
+    @apply bg-background font-sans text-sm text-foreground antialiased;
+
+    /* Each panel scrolls by itself. */
+    overscroll-behavior-y: none;
   }
 
-  .page {
-    height: auto;
-    padding-bottom: 72px;
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-1 ring-offset-background;
   }
 
-  .page__header {
-    padding: 8px 12px 8px 16px;
+  [data-sidebar-surface] :focus-visible {
+    @apply ring-offset-sidebar;
   }
 
-  .page__body {
-    overflow: visible;
+  mark {
+    @apply rounded-sm bg-foreground/15 text-inherit;
   }
 
-  .page__section {
-    padding: 28px 16px 8px;
-  }
-
-  .page__note {
-    padding: 14px 16px;
+  /* Shortened and not removed, because a closed dialog waits for the end of its animation. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
+@layer components {
+  .link {
+    @apply rounded-sm font-medium underline decoration-input underline-offset-4 transition-colors hover:decoration-foreground;
+  }
+
+  .quiet {
+    @apply text-xs text-muted-foreground;
+  }
+
+  /* Text that someone wrote, with its line breaks. */
+  .written {
+    @apply whitespace-pre-wrap [overflow-wrap:anywhere];
+  }
+
+  .form {
+    @apply grid gap-4;
+  }
+
+  .form-actions {
+    @apply flex flex-wrap items-center justify-end gap-2;
   }
 }

@@ -1,44 +1,55 @@
-import { SortDown } from '@primeicons/react/sort-down';
-import { SortUp } from '@primeicons/react/sort-up';
-import { DataTable } from '@primereact/ui/datatable';
+import { cn, Table, TableHead } from '@agentrelay/ui';
+import { ArrowDown, ArrowUp } from 'lucide-react';
+import { useState } from 'react';
 import type { AppTableProps } from '../interfaces/app-table-props.interface';
-import './app-table.css';
+import type { SortOrder } from '../interfaces/sort-order.interface';
+import { nextOrder, sortRows } from '../utils/sort.util';
 
 /** A table over the full width of the page. On a phone each row becomes a short block. */
 export function AppTable<T extends { id: string }>(props: AppTableProps<T>) {
   const { label, columns, rows, children } = props;
+  const [order, setOrder] = useState<SortOrder>();
+
   return (
-    <DataTable.Root className="app-table" data={rows} dataKey="id" removableSort>
-      <DataTable.TableContainer>
-        <DataTable.Table aria-label={label}>
-          <DataTable.THead>
-            <DataTable.THeadRow>
-              {columns.map((column) => (
-                <DataTable.THeadCell
+    <div className="rounded-xl border bg-card">
+      <Table aria-label={label} className="max-md:block">
+        <thead className="max-md:hidden">
+          <tr>
+            {columns.map((column, index) => {
+              const { sortBy } = column;
+              const sorted = sortBy !== undefined && order?.field === sortBy;
+              const direction = order?.descending ? 'descending' : 'ascending';
+              const Arrow = order?.descending ? ArrowDown : ArrowUp;
+              return (
+                <TableHead
                   key={column.label}
-                  scope="col"
-                  className={column.hasButtons && 'table__buttons'}
+                  aria-sort={sorted ? direction : undefined}
+                  className={cn(
+                    'sticky top-0 z-10 first:rounded-tl-xl last:rounded-tr-xl',
+                    // Tables on the same page start their second column at the same place.
+                    index === 0 && 'w-[30%]',
+                    column.hasButtons && 'w-px text-right',
+                  )}
                 >
-                  {column.sortBy ? (
-                    <DataTable.Sort field={column.sortBy}>
+                  {sortBy ? (
+                    <button
+                      type="button"
+                      className="inline-flex items-center gap-1 rounded-sm uppercase tracking-wider transition-colors hover:text-foreground"
+                      onClick={() => setOrder(nextOrder(order, sortBy))}
+                    >
                       {column.label}
-                      <DataTable.SortIndicator match="asc">
-                        <SortUp />
-                      </DataTable.SortIndicator>
-                      <DataTable.SortIndicator match="desc">
-                        <SortDown />
-                      </DataTable.SortIndicator>
-                    </DataTable.Sort>
+                      <Arrow className={cn('size-3', !sorted && 'invisible')} aria-hidden />
+                    </button>
                   ) : (
                     column.label
                   )}
-                </DataTable.THeadCell>
-              ))}
-            </DataTable.THeadRow>
-          </DataTable.THead>
-          <DataTable.TBody>{({ item }: { item: T }) => children(item)}</DataTable.TBody>
-        </DataTable.Table>
-      </DataTable.TableContainer>
-    </DataTable.Root>
+                </TableHead>
+              );
+            })}
+          </tr>
+        </thead>
+        <tbody className="max-md:block">{sortRows(rows, order).map(children)}</tbody>
+      </Table>
+    </div>
   );
 }

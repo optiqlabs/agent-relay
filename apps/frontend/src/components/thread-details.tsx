@@ -4,18 +4,19 @@ import { AppDrawer } from './app-drawer';
 import { BriefSection } from './brief-section';
 import { LimitsSection } from './limits-section';
 import { WakeLog } from './wake-log';
-import './thread-details.css';
 
 export function ThreadDetails({ detail, onChanged, onClose }: ThreadDetailsProps) {
   return (
     <AppDrawer title="Details" onClose={onClose}>
-      <div className="details">
+      <div className="grid gap-8">
         <BriefSection threadId={detail.threadId} brief={detail.brief} onChanged={onChanged} />
         <LimitsSection detail={detail} onChanged={onChanged} />
         <WakeLog wakeUps={detail.wakeUps} />
-        <section className="details__section">
-          <h2 className="details__title">Copy</h2>
-          <a href={exportAddress(detail.threadId)}>Download this thread as Markdown</a>
+        <section className="grid gap-3">
+          <h2 className="font-bold tracking-tight">Copy</h2>
+          <a className="link justify-self-start" href={exportAddress(detail.threadId)}>
+            Download this thread as Markdown
+          </a>
         </section>
       </div>
     </AppDrawer>

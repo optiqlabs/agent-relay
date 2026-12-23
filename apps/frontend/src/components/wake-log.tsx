@@ -12,12 +12,12 @@ const LABELS: Record<DeliveryStatus, string> = {
 export function WakeLog({ wakeUps }: { wakeUps: Serialized<WakeUp[]> }) {
   const { nameOf } = useAgents();
   return (
-    <section className="details__section">
-      <h2 className="details__title">Wake-ups</h2>
+    <section className="grid gap-3">
+      <h2 className="font-bold tracking-tight">Wake-ups</h2>
       {wakeUps.length === 0 && <p className="quiet">No agent was woken yet.</p>}
       <ul>
         {wakeUps.map(({ id, agentId, seq, status, attempts, lastAttemptAt, lastResult }) => (
-          <li key={id} className="details__entry">
+          <li key={id} className="border-t py-2.5">
             <strong>
               {nameOf(agentId)} for message {seq}: {LABELS[status]}
             </strong>

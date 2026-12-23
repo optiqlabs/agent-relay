@@ -1,13 +1,16 @@
 import type { Activity, Serialized } from '@agentrelay/shared';
-import { Button } from '@primereact/ui/button';
-import { DataTable } from '@primereact/ui/datatable';
+import { Button, EmptyState } from '@agentrelay/ui';
+import { History } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { AgentName } from '../components/agent-name';
 import { AppTable } from '../components/app-table';
 import { ArchivePanel } from '../components/archive-panel';
 import { ErrorNotice } from '../components/error-notice';
+import { NameCell } from '../components/name-cell';
+import { Page } from '../components/page';
 import { TableRow } from '../components/table-row';
+import { TextCell } from '../components/text-cell';
 import { ACTIVITY_LABELS } from '../constants/activity-labels';
 import { useAction } from '../hooks/use-action';
 import { usePolled } from '../hooks/use-polled';
@@ -35,48 +38,47 @@ export function ActivityPage() {
   }
 
   return (
-    <main className="page">
-      <header className="page__header">
-        <h1 className="page__title">Activity</h1>
-      </header>
-      <div className="page__body">
-        <ArchivePanel />
-        <ErrorNotice message={error ?? more.error} onRetry={() => void reload()} />
-        {newest?.length === 0 && <p className="page__note">Nothing has been changed yet.</p>}
-        {entries.length > 0 && (
-          <AppTable label="Activity" columns={COLUMNS} rows={entries}>
-            {({ id, event, target, at }) => (
-              <TableRow key={id}>
-                <DataTable.Cell>
-                  <strong>{ACTIVITY_LABELS[event]}</strong>
-                </DataTable.Cell>
-                <DataTable.Cell>
-                  {target.startsWith('thr_') ? (
-                    <Link to={`/threads/${target}`}>Open the thread</Link>
-                  ) : (
-                    <AgentName id={target} />
-                  )}
-                </DataTable.Cell>
-                <DataTable.Cell className="table__small table__nowrap">
-                  <time dateTime={at}>{fullTime(at)}</time>
-                </DataTable.Cell>
-              </TableRow>
-            )}
-          </AppTable>
-        )}
-        {hasMore && (
-          <p className="page__note">
-            <Button
-              size="small"
-              variant="text"
-              disabled={more.busy}
-              onClick={() => void more.run(loadOlder)}
-            >
-              Show older activity
-            </Button>
-          </p>
-        )}
-      </div>
-    </main>
+    <Page
+      title="Activity"
+      subtitle="Every sign-in and every change to your agents and threads."
+      icon={<History />}
+    >
+      <ArchivePanel />
+      <ErrorNotice message={error ?? more.error} onRetry={() => void reload()} />
+      {newest?.length === 0 && (
+        <EmptyState artwork icon={<History />} title="Nothing has been changed yet" />
+      )}
+      {entries.length > 0 && (
+        <AppTable label="Activity" columns={COLUMNS} rows={entries}>
+          {({ id, event, target, at }) => (
+            <TableRow key={id}>
+              <NameCell alone name={ACTIVITY_LABELS[event]} />
+              <TextCell>
+                {target.startsWith('thr_') ? (
+                  <Link className="link" to={`/threads/${target}`}>
+                    Open the thread
+                  </Link>
+                ) : (
+                  <AgentName id={target} />
+                )}
+              </TextCell>
+              <TextCell quiet>
+                <time dateTime={at}>{fullTime(at)}</time>
+              </TextCell>
+            </TableRow>
+          )}
+        </AppTable>
+      )}
+      {hasMore && (
+        <Button
+          variant="outline"
+          className="justify-self-center"
+          disabled={more.busy}
+          onClick={() => void more.run(loadOlder)}
+        >
+          Show older activity
+        </Button>
+      )}
+    </Page>
   );
 }

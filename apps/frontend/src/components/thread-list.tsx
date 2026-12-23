@@ -1,5 +1,6 @@
 import type { InboxThread, Serialized } from '@agentrelay/shared';
-import { Button } from '@primereact/ui/button';
+import { Button, EmptyState } from '@agentrelay/ui';
+import { Inbox } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import { useCallback, useState } from 'react';
 import { EMPTY_INBOX } from '../constants/inbox-filters';
@@ -9,7 +10,6 @@ import type { ThreadListProps } from '../interfaces/thread-list-props.interface'
 import { fetchInbox } from '../services/threads.service';
 import { ErrorNotice } from './error-notice';
 import { ThreadListItem } from './thread-list-item';
-import './thread-list.css';
 
 const REFRESH_MS = 10_000;
 
@@ -36,12 +36,10 @@ export function ThreadList({ filter, agent }: ThreadListProps) {
   }
 
   return (
-    <>
+    <div className="grid grid-cols-1 gap-3 p-4">
       <ErrorNotice message={error ?? more.error} onRetry={() => void reload()} />
-      {data && threads.length === 0 && (
-        <p className="thread-list__empty quiet">{EMPTY_INBOX[filter]}</p>
-      )}
-      <ul className="thread-list">
+      {data && threads.length === 0 && <EmptyState icon={<Inbox />} title={EMPTY_INBOX[filter]} />}
+      <ul className="grid grid-cols-1 gap-2">
         <AnimatePresence initial={false}>
           {threads.map((thread) => (
             <ThreadListItem key={thread.threadId} thread={thread} />
@@ -49,10 +47,10 @@ export function ThreadList({ filter, agent }: ThreadListProps) {
         </AnimatePresence>
       </ul>
       {hasMore && (
-        <Button variant="text" disabled={more.busy} onClick={() => void more.run(loadOlder)}>
+        <Button variant="ghost" disabled={more.busy} onClick={() => void more.run(loadOlder)}>
           Show older threads
         </Button>
       )}
-    </>
+    </div>
   );
 }

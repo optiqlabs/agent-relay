@@ -1,6 +1,5 @@
 import type { Brief, BriefVersion, Serialized } from '@agentrelay/shared';
-import { Button } from '@primereact/ui/button';
-import { Textarea } from '@primereact/ui/textarea';
+import { Button, Textarea } from '@agentrelay/ui';
 import { useState, type SyntheticEvent, type ChangeEvent } from 'react';
 import { useAction } from '../hooks/use-action';
 import { useAgents } from '../hooks/use-agents';
@@ -30,8 +29,8 @@ export function BriefSection({ threadId, brief, onChanged }: BriefSectionProps) 
   }
 
   return (
-    <section className="details__section">
-      <h2 className="details__title">Brief, version {brief.version}</h2>
+    <section className="grid gap-3">
+      <h2 className="font-bold tracking-tight">Brief, version {brief.version}</h2>
       {draft ? (
         <form className="form" onSubmit={onSubmit}>
           <Textarea
@@ -45,8 +44,8 @@ export function BriefSection({ threadId, brief, onChanged }: BriefSectionProps) 
             }
           />
           <ErrorNotice message={error} />
-          <div className="form__actions">
-            <Button type="button" variant="text" onClick={() => setDraft(undefined)}>
+          <div className="form-actions">
+            <Button type="button" variant="ghost" onClick={() => setDraft(undefined)}>
               Cancel
             </Button>
             <Button type="submit" disabled={busy}>
@@ -56,16 +55,16 @@ export function BriefSection({ threadId, brief, onChanged }: BriefSectionProps) 
         </form>
       ) : (
         <>
-          <p className="pre">{brief.text}</p>
+          <p className="written">{brief.text}</p>
           <ErrorNotice message={error} />
-          <div className="form__actions">
-            <Button size="small" variant="outlined" onClick={() => setDraft(brief)}>
+          <div className="form-actions">
+            <Button size="sm" variant="outline" onClick={() => setDraft(brief)}>
               Edit brief
             </Button>
             {brief.version > 1 && !history && (
               <Button
-                size="small"
-                variant="text"
+                size="sm"
+                variant="ghost"
                 disabled={busy}
                 onClick={() => void run(async () => setHistory(await fetchBriefs(threadId)))}
               >
@@ -80,12 +79,12 @@ export function BriefSection({ threadId, brief, onChanged }: BriefSectionProps) 
           {history
             .filter(({ version }) => version < brief.version)
             .map(({ version, text, author, createdAt }) => (
-              <li key={version} className="details__entry">
+              <li key={version} className="border-t py-2.5">
                 <details>
                   <summary>
                     Version {version} by {nameOf(author)}, {fullTime(createdAt)}
                   </summary>
-                  <p className="pre">{text}</p>
+                  <p className="written">{text}</p>
                   <RemoveButton
                     label={`Remove version ${version} of the brief`}
                     title={`Remove version ${version}`}

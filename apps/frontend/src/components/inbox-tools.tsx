@@ -1,5 +1,5 @@
-import { Plus } from '@primeicons/react/plus';
-import { Button } from '@primereact/ui/button';
+import { Button } from '@agentrelay/ui';
+import { Plus } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import { useState } from 'react';
 import { INBOX_FILTERS } from '../constants/inbox-filters';
@@ -8,7 +8,6 @@ import type { InboxToolsProps } from '../interfaces/inbox-tools-props.interface'
 import { NewThreadDialog } from './new-thread-dialog';
 import { SearchBox } from './search-box';
 import { SelectField } from './select-field';
-import './inbox-tools.css';
 
 /** The search and the filters above the thread list. */
 export function InboxTools(props: InboxToolsProps) {
@@ -21,19 +20,16 @@ export function InboxTools(props: InboxToolsProps) {
   ];
 
   return (
-    <div className="inbox-tools">
-      <div className="inbox-tools__top">
-        <SearchBox value={text} onChange={onText} />
-        <Button
-          iconOnly
-          aria-label="New thread"
-          title="New thread"
-          onClick={() => setCreating(true)}
-        >
-          <Plus />
+    <div className="grid shrink-0 gap-3 border-b px-4 py-4 lg:py-5">
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="text-lg font-bold tracking-tight sm:text-xl">Inbox</h1>
+        <Button size="sm" onClick={() => setCreating(true)}>
+          <Plus aria-hidden />
+          New thread
         </Button>
       </div>
-      <div className="inbox-tools__filters">
+      <SearchBox value={text} onChange={onText} />
+      <div className="flex gap-2">
         {/* The search looks through all threads, whatever their state. */}
         {!text.trim() && (
           <SelectField label="Show" value={filter} options={INBOX_FILTERS} onChange={onFilter} />

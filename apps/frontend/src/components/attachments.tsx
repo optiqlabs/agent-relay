@@ -1,13 +1,11 @@
-import { Paperclip } from '@primeicons/react/paperclip';
-import { Times } from '@primeicons/react/times';
-import { Button } from '@primereact/ui/button';
+import { Button } from '@agentrelay/ui';
+import { Paperclip, X } from 'lucide-react';
 import { useRef, type ChangeEvent } from 'react';
 import { useAction } from '../hooks/use-action';
 import type { AttachmentsProps } from '../interfaces/attachments-props.interface';
 import { removeFile, uploadFile } from '../services/files.service';
 import { ErrorNotice } from './error-notice';
 import { FileCard } from './file-card';
-import './attachments.css';
 
 /** The files that go out with the next message. */
 export function Attachments({ threadId, files, onChanged }: AttachmentsProps) {
@@ -34,22 +32,21 @@ export function Attachments({ threadId, files, onChanged }: AttachmentsProps) {
     });
 
   return (
-    <div className="attachments">
+    <div className="grid justify-items-start gap-2">
       {files.length > 0 && (
-        <ul className="file-cards" aria-label="Files to send">
+        <ul className="grid gap-1.5" aria-label="Files to send">
           {files.map((file) => (
             <li key={file.id}>
               <FileCard file={file}>
                 <Button
                   type="button"
-                  size="small"
-                  variant="text"
-                  iconOnly
+                  size="icon"
+                  variant="ghost"
                   aria-label={`Remove ${file.name}`}
                   disabled={busy}
                   onClick={() => void remove(file.id)}
                 >
-                  <Times />
+                  <X />
                 </Button>
               </FileCard>
             </li>
@@ -60,9 +57,8 @@ export function Attachments({ threadId, files, onChanged }: AttachmentsProps) {
       <input ref={input} type="file" multiple hidden aria-label="Files" onChange={onPick} />
       <Button
         type="button"
-        size="small"
-        variant="text"
-        severity="secondary"
+        size="sm"
+        variant="ghost"
         disabled={busy}
         onClick={() => input.current?.click()}
       >

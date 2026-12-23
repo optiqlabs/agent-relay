@@ -1,5 +1,4 @@
-import { Button } from '@primereact/ui/button';
-import { InputText } from '@primereact/ui/inputtext';
+import { Button, Input } from '@agentrelay/ui';
 import { useState, type SyntheticEvent, type ChangeEvent } from 'react';
 import { useAction } from '../hooks/use-action';
 import type { LimitsSectionProps } from '../interfaces/limits-section-props.interface';
@@ -26,8 +25,8 @@ export function LimitsSection({ detail, onChanged }: LimitsSectionProps) {
   }
 
   return (
-    <section className="details__section">
-      <h2 className="details__title">Limits</h2>
+    <section className="grid gap-3">
+      <h2 className="font-bold tracking-tight">Limits</h2>
       <p>
         The thread pauses when it reaches either one. Continuing it starts both again from zero.
       </p>
@@ -37,7 +36,7 @@ export function LimitsSection({ detail, onChanged }: LimitsSectionProps) {
           label="Agent turns"
           hint={`${used.turns} of ${limits.turns} used. Two agents use two turns a round.`}
         >
-          <InputText
+          <Input
             id="limit-turns"
             type="number"
             required
@@ -52,7 +51,7 @@ export function LimitsSection({ detail, onChanged }: LimitsSectionProps) {
           label="Tokens sent to agents"
           hint={`About ${used.tokens.toLocaleString()} used. This is an estimate of what agents read here, not of their own thinking.`}
         >
-          <InputText
+          <Input
             id="limit-tokens"
             type="number"
             required
@@ -66,8 +65,8 @@ export function LimitsSection({ detail, onChanged }: LimitsSectionProps) {
         </Field>
         <ErrorNotice message={error} />
         {changed && (
-          <div className="form__actions">
-            <Button type="submit" size="small" disabled={busy}>
+          <div className="form-actions">
+            <Button type="submit" size="sm" disabled={busy}>
               Save limits
             </Button>
           </div>

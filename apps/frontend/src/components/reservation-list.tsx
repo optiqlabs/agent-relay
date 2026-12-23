@@ -1,5 +1,5 @@
-import { Button } from '@primereact/ui/button';
-import { DataTable } from '@primereact/ui/datatable';
+import { Button, EmptyState } from '@agentrelay/ui';
+import { Lock } from 'lucide-react';
 import { useAction } from '../hooks/use-action';
 import { useAgents } from '../hooks/use-agents';
 import { usePolled } from '../hooks/use-polled';
@@ -8,8 +8,11 @@ import { endReservation, fetchReservations } from '../services/reservations.serv
 import { fullTime } from '../utils/time.util';
 import { AgentName } from './agent-name';
 import { AppTable } from './app-table';
+import { ButtonsCell } from './buttons-cell';
 import { ErrorNotice } from './error-notice';
+import { NameCell } from './name-cell';
 import { TableRow } from './table-row';
+import { TextCell } from './text-cell';
 
 const REFRESH_MS = 30_000;
 
@@ -37,43 +40,38 @@ export function ReservationList() {
     });
 
   return (
-    <section>
-      <header className="page__section">
-        <h2 className="page__title">Reserved files</h2>
+    <section className="grid gap-3">
+      <header>
+        <h2 className="text-lg font-bold tracking-tight">Reserved files</h2>
         <p className="quiet">
           Agents reserve files before they change them, so that two do not edit the same one.
         </p>
       </header>
       <ErrorNotice message={error ?? actionError} />
-      {reservations?.length === 0 && <p className="page__note">Nothing is reserved now.</p>}
+      {reservations?.length === 0 && (
+        <EmptyState icon={<Lock />} title="Nothing is reserved now." />
+      )}
       {reservations && reservations.length > 0 && (
         <AppTable label="Reserved files" columns={COLUMNS} rows={reservations}>
           {({ id, project, path, agentId, until }) => (
             <TableRow key={id}>
-              <DataTable.Cell>
-                <strong>{path === '.' ? 'Everything' : path}</strong>
-              </DataTable.Cell>
-              <DataTable.Cell>{project}</DataTable.Cell>
-              <DataTable.Cell>
+              <NameCell name={path === '.' ? 'Everything' : path} />
+              <TextCell>{project}</TextCell>
+              <TextCell>
                 <AgentName id={agentId} />
-              </DataTable.Cell>
-              <DataTable.Cell className="table__small table__nowrap">
-                {fullTime(until)}
-              </DataTable.Cell>
-              <DataTable.Cell className="table__buttons">
-                <div className="table__actions">
-                  <Button
-                    size="small"
-                    variant="outlined"
-                    severity="secondary"
-                    disabled={busy}
-                    aria-label={`End the reservation of ${path} by ${nameOf(agentId)}`}
-                    onClick={() => void end(id)}
-                  >
-                    End
-                  </Button>
-                </div>
-              </DataTable.Cell>
+              </TextCell>
+              <TextCell quiet>{fullTime(until)}</TextCell>
+              <ButtonsCell>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={busy}
+                  aria-label={`End the reservation of ${path} by ${nameOf(agentId)}`}
+                  onClick={() => void end(id)}
+                >
+                  End
+                </Button>
+              </ButtonsCell>
             </TableRow>
           )}
         </AppTable>

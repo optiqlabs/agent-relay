@@ -1,6 +1,5 @@
 import { isScheduled } from '@agentrelay/shared';
-import { Button } from '@primereact/ui/button';
-import { DataTable } from '@primereact/ui/datatable';
+import { Button, cn } from '@agentrelay/ui';
 import { AnimatePresence } from 'motion/react';
 import { useState } from 'react';
 import { AGENT_KIND_LABELS } from '../constants/agent-kinds';
@@ -12,11 +11,13 @@ import { shortTime } from '../utils/time.util';
 import { AgentLogo } from './agent-logo';
 import { AgentMenu } from './agent-menu';
 import { AgentSetup } from './agent-setup';
+import { ButtonsCell } from './buttons-cell';
 import { ConfirmDialog } from './confirm-dialog';
 import { EditAgentDialog } from './edit-agent-dialog';
+import { NameCell } from './name-cell';
 import { TableRow } from './table-row';
+import { TextCell } from './text-cell';
 import { WebhookDialog } from './webhook-dialog';
-import './agent-row.css';
 
 export function AgentRow({ agent, newKey, onChanged }: AgentRowProps) {
   const { id, name, about, kind, groups, lastSeenAt, revoked } = agent;
@@ -55,40 +56,31 @@ export function AgentRow({ agent, newKey, onChanged }: AgentRowProps) {
 
   return (
     <TableRow>
-      <DataTable.Cell className={revoked ? 'agent__name is-revoked' : 'agent__name'}>
-        <div className="table__entry">
-          <AgentLogo kind={kind} />
-          <div>
-            <strong>{name}</strong>
-            {about && <p className="table__small">{about}</p>}
-          </div>
-        </div>
-      </DataTable.Cell>
-      <DataTable.Cell>{AGENT_KIND_LABELS[kind]}</DataTable.Cell>
-      <DataTable.Cell>{groups.join(', ')}</DataTable.Cell>
-      <DataTable.Cell className={needsAttention(agent) ? 'agent__problem' : undefined}>
-        {agentState(agent)}
-      </DataTable.Cell>
-      <DataTable.Cell className="table__small table__nowrap">
-        {lastSeenAt ? shortTime(lastSeenAt) : 'No call yet'}
-      </DataTable.Cell>
-      <DataTable.Cell className="table__buttons">
-        <div className="table__actions">
-          <Button
-            size="small"
-            variant="outlined"
-            severity="secondary"
-            aria-label={`${revoked ? 'Restore' : 'Set up'} ${name}`}
-            onClick={() => setDialog(revoked ? AgentDialog.Key : AgentDialog.Setup)}
-          >
-            {revoked ? 'Restore' : 'Set up'}
-          </Button>
-          <AgentMenu
-            name={name}
-            items={revoked ? [deletion] : [...actions, deletion]}
-            onPick={setDialog}
-          />
-        </div>
+      <NameCell
+        picture={<AgentLogo kind={kind} className={cn('size-5', revoked && 'opacity-35')} />}
+        name={name}
+        note={about}
+      />
+      <TextCell>{AGENT_KIND_LABELS[kind]}</TextCell>
+      <TextCell>{groups.join(', ')}</TextCell>
+      <TextCell>
+        <span className={cn(needsAttention(agent) && 'font-semibold')}>{agentState(agent)}</span>
+      </TextCell>
+      <TextCell quiet>{lastSeenAt ? shortTime(lastSeenAt) : 'No call yet'}</TextCell>
+      <ButtonsCell>
+        <Button
+          size="sm"
+          variant="outline"
+          aria-label={`${revoked ? 'Restore' : 'Set up'} ${name}`}
+          onClick={() => setDialog(revoked ? AgentDialog.Key : AgentDialog.Setup)}
+        >
+          {revoked ? 'Restore' : 'Set up'}
+        </Button>
+        <AgentMenu
+          name={name}
+          items={revoked ? [deletion] : [...actions, deletion]}
+          onPick={setDialog}
+        />
         <AnimatePresence>
           {dialog === AgentDialog.Setup && (
             <AgentSetup
@@ -136,7 +128,7 @@ export function AgentRow({ agent, newKey, onChanged }: AgentRowProps) {
             />
           )}
         </AnimatePresence>
-      </DataTable.Cell>
+      </ButtonsCell>
     </TableRow>
   );
 }

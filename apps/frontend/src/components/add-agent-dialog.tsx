@@ -1,5 +1,5 @@
 import { AgentKind } from '@agentrelay/shared';
-import { Button } from '@primereact/ui/button';
+import { Button, DialogFooter } from '@agentrelay/ui';
 import { useState, type SyntheticEvent } from 'react';
 import { useAction } from '../hooks/use-action';
 import type { AddAgentDialogProps } from '../interfaces/add-agent-dialog-props.interface';
@@ -29,14 +29,14 @@ export function AddAgentDialog({ onAdded, onClose }: AddAgentDialogProps) {
         <KindPicker value={kind} onChange={setKind} />
         <AgentFields draft={draft} onChange={setDraft} />
         <ErrorNotice message={error} />
-        <div className="form__actions">
-          <Button type="button" variant="text" onClick={onClose}>
+        <DialogFooter>
+          <Button type="button" variant="ghost" onClick={onClose}>
             Cancel
           </Button>
           <Button type="submit" disabled={busy}>
             Add agent
           </Button>
-        </div>
+        </DialogFooter>
       </form>
     </AppDialog>
   );

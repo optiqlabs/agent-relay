@@ -40,7 +40,7 @@ Follow [Conventional Commits](https://www.conventionalcommits.org), such as `fix
 - Write TypeScript, and keep it simple.
 - Keep enums, interfaces and utils in their own files, named like the ones around them, such as `actor-type.enum.ts` and `agent-record.interface.ts`.
 - Put types that both the backend and frontend use in `packages/shared`.
-- In the inbox, use PrimeReact's styled components, the black, white and blue palette, and Google Sans.
+- In the inbox, use the components and colours of `packages/ui`: black, white and greys, with Google Sans.
 - Never commit keys, tokens or a `.env` file.
 
 ## Licence of your contribution

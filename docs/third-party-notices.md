@@ -2,7 +2,7 @@
 
 [Back to the README](../README.md)
 
-agentrelay's own licence does not cover the work listed here. Packages installed from npm, including PrimeReact, keep the licences they ship with.
+agentrelay's own licence does not cover the work listed here. Packages installed from npm keep the licences they ship with.
 
 ## Lobe Icons
 

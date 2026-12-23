@@ -8,7 +8,6 @@ import { shortTime } from '../utils/time.util';
 import { ErrorNotice } from './error-notice';
 import { SearchGroup } from './search-group';
 import { SearchResult } from './search-result';
-import './search-results.css';
 
 /** What the search found, in the place of the thread list. */
 export function SearchResults({ query, agent }: SearchResultsProps) {
@@ -28,7 +27,7 @@ export function SearchResults({ query, agent }: SearchResultsProps) {
   const isEmpty = threads.length + messages.length + files.length === 0;
 
   return (
-    <div className="search-results" aria-live="polite">
+    <div className="grid gap-5 p-4" aria-live="polite">
       <ErrorNotice message={error} onRetry={() => void reload()} />
       {isEmpty && <p className="quiet">Nothing matches “{query}”. Try fewer or other words.</p>}
       <SearchGroup title="Threads" count={threads.length}>

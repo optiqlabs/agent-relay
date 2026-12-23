@@ -1,11 +1,8 @@
-import { Plus } from '@primeicons/react/plus';
-import { Times } from '@primeicons/react/times';
-import { Button } from '@primereact/ui/button';
-import { InputText } from '@primereact/ui/inputtext';
+import { Button, Input } from '@agentrelay/ui';
+import { Plus, X } from 'lucide-react';
 import type { ChangeEvent } from 'react';
 import type { HeaderDraft } from '../interfaces/header-draft.interface';
 import type { HeaderFieldsProps } from '../interfaces/header-fields-props.interface';
-import './header-fields.css';
 
 const MAX_HEADERS = 10;
 
@@ -15,11 +12,16 @@ export function HeaderFields({ headers, onChange }: HeaderFieldsProps) {
     onChange(headers.map((header) => (header.id === id ? { ...header, ...part } : header)));
 
   return (
-    <fieldset className="header-fields">
-      <legend>Extra headers (optional)</legend>
+    <fieldset className="grid justify-items-start gap-2">
+      <legend className="pb-2 text-xs font-bold text-foreground/80">
+        Extra headers (optional)
+      </legend>
       {headers.map(({ id, name, value, saved }) => (
-        <div key={id} className="header-fields__row">
-          <InputText
+        <div
+          key={id}
+          className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-2 max-sm:[&>:first-child]:col-span-2 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_auto]"
+        >
+          <Input
             aria-label="Header name"
             required
             maxLength={100}
@@ -31,7 +33,7 @@ export function HeaderFields({ headers, onChange }: HeaderFieldsProps) {
               change(id, { name: event.currentTarget.value })
             }
           />
-          <InputText
+          <Input
             aria-label={`Value of ${name || 'the header'}`}
             type="password"
             required={!saved}
@@ -44,21 +46,20 @@ export function HeaderFields({ headers, onChange }: HeaderFieldsProps) {
           />
           <Button
             type="button"
-            size="small"
-            variant="text"
-            iconOnly
+            size="icon"
+            variant="ghost"
             aria-label={`Remove the header ${name}`}
             onClick={() => onChange(headers.filter((header) => header.id !== id))}
           >
-            <Times />
+            <X />
           </Button>
         </div>
       ))}
       {headers.length < MAX_HEADERS && (
         <Button
           type="button"
-          size="small"
-          variant="outlined"
+          size="sm"
+          variant="outline"
           onClick={() =>
             onChange([...headers, { id: crypto.randomUUID(), name: '', value: '', saved: false }])
           }

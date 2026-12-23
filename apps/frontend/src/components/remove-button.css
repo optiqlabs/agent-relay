@@ -1,5 +1,0 @@
-/* Takes no height from the line it stands in, however large its touch area is. */
-.remove-button {
-  margin-block: -12px;
-  align-self: center;
-}

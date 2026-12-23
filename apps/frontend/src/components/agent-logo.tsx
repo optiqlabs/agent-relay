@@ -1,14 +1,18 @@
-import type { AgentKind } from '@agentrelay/shared';
+import { cn } from '@agentrelay/ui';
 import { AGENT_KIND_LABELS } from '../constants/agent-kinds';
 import { AGENT_LOGOS } from '../constants/agent-logos';
-import './agent-logo.css';
+import type { AgentLogoProps } from '../interfaces/agent-logo-props.interface';
 
 /** The icon of the app that an agent runs in. */
-export function AgentLogo({ kind }: { kind: AgentKind }) {
-  const { path, color } = AGENT_LOGOS[kind];
+export function AgentLogo({ kind, className }: AgentLogoProps) {
   return (
-    <svg className="agent-logo" viewBox="0 0 24 24" role="img" aria-label={AGENT_KIND_LABELS[kind]}>
-      <path d={path} fill={color} fillRule="evenodd" />
+    <svg
+      className={cn('size-4 shrink-0', className)}
+      viewBox="0 0 24 24"
+      role="img"
+      aria-label={AGENT_KIND_LABELS[kind]}
+    >
+      <path d={AGENT_LOGOS[kind]} fill="currentColor" fillRule="evenodd" />
     </svg>
   );
 }

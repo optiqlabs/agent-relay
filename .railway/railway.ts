@@ -39,7 +39,6 @@ export default defineRailway(() => {
       S3_ACCESS_KEY_ID: '${{files.ACCESS_KEY_ID}}',
       S3_SECRET_ACCESS_KEY: '${{files.SECRET_ACCESS_KEY}}',
       // Set by hand in Railway. Without preserve(), applying this file would remove them.
-      PRIMEREACT_KEY: preserve(),
       GITHUB_CLIENT_ID: preserve(),
       GITHUB_CLIENT_SECRET: preserve(),
       OWNER_GITHUB_LOGIN: preserve(),

@@ -1,69 +1,59 @@
-import { File } from '@primeicons/react/file';
-import { History } from '@primeicons/react/history';
-import { Inbox } from '@primeicons/react/inbox';
-import { SignOut } from '@primeicons/react/sign-out';
-import { Users } from '@primeicons/react/users';
-import { Button } from '@primereact/ui/button';
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@agentrelay/ui';
+import { Menu } from 'lucide-react';
 import { m } from 'motion/react';
-import { Link, NavLink, Outlet, useLocation } from 'react-router';
-import logo from '../assets/logo/agentrelay-logo-black.svg';
-import { useAction } from '../hooks/use-action';
+import { useState } from 'react';
+import { Link, Outlet, useLocation } from 'react-router';
+import logo from '../assets/logo/agentrelay-logo-white.svg';
 import type { AppLayoutProps } from '../interfaces/app-layout-props.interface';
-import { signOut } from '../services/session.service';
-import { ErrorNotice } from './error-notice';
-import './app-layout.css';
+import { MainNav } from './main-nav';
 
-const LINKS = [
-  { to: '/', label: 'Inbox', Icon: Inbox },
-  { to: '/files', label: 'Files', Icon: File },
-  { to: '/agents', label: 'Agents', Icon: Users },
-  { to: '/activity', label: 'Activity', Icon: History },
-];
+const SURFACE = 'bg-sidebar text-sidebar-foreground';
 
+/** The navigation beside the page. Narrow windows get a bar that opens it as a drawer. */
 export function AppLayout({ login, onSignedOut }: AppLayoutProps) {
-  const { busy, error, run } = useAction();
+  const [menuOpen, setMenuOpen] = useState(false);
   const { pathname } = useLocation();
   const section = pathname.startsWith('/threads/') ? '/' : pathname;
+  const nav = { login, section, onSignedOut };
 
   return (
-    <div className="layout">
-      <header className="layout__bar">
-        <Link className="layout__logo" to="/">
-          <img src={logo} alt="agentrelay" />
-        </Link>
-        <nav className="layout__nav" aria-label="Main">
-          {LINKS.map(({ to, label, Icon }) => (
-            <NavLink
-              key={to}
-              to={to}
-              className={to === section ? 'layout__link is-active' : 'layout__link'}
-            >
-              {to === section && <m.span className="layout__marker" layoutId="section" />}
-              <Icon aria-hidden="true" />
-              {label}
-            </NavLink>
-          ))}
-        </nav>
-        <div className="layout__account">
-          <span className="layout__login">{login}</span>
-          <Button
-            size="small"
-            variant="text"
-            severity="secondary"
-            iconOnly
-            disabled={busy}
-            aria-label={`Sign out ${login}`}
-            title="Sign out"
-            onClick={() => void run(async () => signOut().then(onSignedOut))}
+    <div className="flex h-dvh flex-col overflow-hidden lg:flex-row">
+      <aside data-sidebar-surface className={`hidden w-56 shrink-0 flex-col lg:flex ${SURFACE}`}>
+        <MainNav id="rail" {...nav} />
+      </aside>
+      <header
+        data-sidebar-surface
+        className={`flex shrink-0 items-center gap-2 px-3 pb-3 pt-safe lg:hidden ${SURFACE}`}
+      >
+        <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+          <SheetTrigger
+            aria-label="Open the navigation"
+            className="tap-target rounded-lg p-1.5 transition-colors hover:bg-sidebar-foreground/10"
           >
-            <SignOut />
-          </Button>
-        </div>
+            <Menu className="size-5" aria-hidden />
+          </SheetTrigger>
+          <SheetContent
+            side="left"
+            data-sidebar-surface
+            aria-describedby={undefined}
+            className={SURFACE}
+          >
+            <SheetTitle className="sr-only">Navigation</SheetTitle>
+            <MainNav id="drawer" {...nav} onNavigate={() => setMenuOpen(false)} />
+          </SheetContent>
+        </Sheet>
+        <Link to="/" className="rounded-sm">
+          <img src={logo} alt="agentrelay" className="h-auto w-28" />
+        </Link>
       </header>
-      <div className="layout__content" key={section}>
-        <ErrorNotice message={error} />
+      <m.div
+        key={section}
+        className="min-h-0 min-w-0 flex-1"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+      >
         <Outlet />
-      </div>
+      </m.div>
     </div>
   );
 }

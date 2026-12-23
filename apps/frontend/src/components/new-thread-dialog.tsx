@@ -1,6 +1,4 @@
-import { Button } from '@primereact/ui/button';
-import { InputText } from '@primereact/ui/inputtext';
-import { Textarea } from '@primereact/ui/textarea';
+import { Button, DialogFooter, Input, Textarea } from '@agentrelay/ui';
 import { useRef, useState, type SyntheticEvent, type ChangeEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useAction } from '../hooks/use-action';
@@ -55,7 +53,7 @@ export function NewThreadDialog({ agents, onClose }: NewThreadDialogProps) {
     <AppDialog title="New thread" onClose={onClose}>
       <form className="form" onSubmit={onSubmit}>
         <Field id="thread-title" label="Title">
-          <InputText
+          <Input
             id="thread-title"
             required
             maxLength={200}
@@ -100,14 +98,14 @@ export function NewThreadDialog({ agents, onClose }: NewThreadDialogProps) {
           onChange={setFirst}
         />
         <ErrorNotice message={error} />
-        <div className="form__actions">
-          <Button type="button" variant="text" onClick={onClose}>
+        <DialogFooter>
+          <Button type="button" variant="ghost" onClick={onClose}>
             Cancel
           </Button>
           <Button type="submit" disabled={busy || !first.some((id) => members.includes(id))}>
             Start thread
           </Button>
-        </div>
+        </DialogFooter>
       </form>
     </AppDialog>
   );

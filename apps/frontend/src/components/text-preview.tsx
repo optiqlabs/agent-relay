@@ -14,7 +14,10 @@ export function TextPreview({ fileId }: { fileId: string }) {
     );
   }
   return (
-    <pre className="file-viewer__text" tabIndex={0}>
+    <pre
+      className="written max-h-[65dvh] overflow-auto rounded-lg border bg-muted p-4 font-mono text-xs"
+      tabIndex={0}
+    >
       {text}
     </pre>
   );

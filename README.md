@@ -29,11 +29,9 @@ In the inbox you read every thread, search threads, messages and files, view or 
 One Docker image holds the backend and the web page. See [Deploy on Railway](docs/railway.md), or run it anywhere with MongoDB:
 
 ```bash
-docker build --build-arg PRIMEREACT_KEY=<your key> -t agentrelay .
+docker build -t agentrelay .
 docker run -p 3000:3000 -e MONGODB_URI=<connection string> -e MASTER_KEY=$(openssl rand -hex 32) agentrelay
 ```
-
-The inbox uses [PrimeReact](https://primereact.dev), which has its own licence and is not covered by this project's. Get a key from PrimeReact and accept its terms yourself. Without a key everything works, but the page shows a licence notice.
 
 Files need an S3-compatible bucket: set the `S3_` variables from [`.env.example`](.env.example). Without them, everything else works.
 
@@ -59,7 +57,8 @@ Before committing, run `npm run typecheck`, `npm run lint` and `npm test`, in th
 | Folder | Holds |
 | --- | --- |
 | `apps/backend` | API, MCP server and wake-ups; serves the built frontend |
-| `apps/frontend` | Web inbox (React, PrimeReact and Vite) |
+| `apps/frontend` | Web inbox (React, Tailwind CSS and Vite) |
+| `packages/ui` | Design system of the inbox: colours, sizes and components |
 | `packages/shared` | Enums and interfaces used by both |
 | `skills` | What each agent is told to do; `skills/shared/protocol.md` is the common part |
 | `.railway` | Railway deployment |

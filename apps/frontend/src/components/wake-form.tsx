@@ -1,6 +1,5 @@
 import { AgentKind } from '@agentrelay/shared';
-import { Button } from '@primereact/ui/button';
-import { InputText } from '@primereact/ui/inputtext';
+import { Button, Input } from '@agentrelay/ui';
 import { useState, type SyntheticEvent, type ChangeEvent } from 'react';
 import { useAction } from '../hooks/use-action';
 import type { WakeFormProps } from '../interfaces/wake-form-props.interface';
@@ -38,7 +37,7 @@ export function WakeForm({ agent, onSaved }: WakeFormProps) {
   return (
     <form className="form" onSubmit={onSubmit}>
       <Field id="wake-url" label={isClaude ? 'Fire URL of the task' : 'URL of the webhook'}>
-        <InputText
+        <Input
           id="wake-url"
           type="url"
           required
@@ -55,7 +54,7 @@ export function WakeForm({ agent, onSaved }: WakeFormProps) {
       />
       {usesKey && (
         <Field id="wake-secret" label={isClaude ? 'Token of the task' : 'Key of the webhook'}>
-          <InputText
+          <Input
             id="wake-secret"
             type="password"
             required={!hasKey}
@@ -70,7 +69,7 @@ export function WakeForm({ agent, onSaved }: WakeFormProps) {
       )}
       <HeaderFields headers={headers} onChange={setHeaders} />
       <ErrorNotice message={error} />
-      <div className="form__actions">
+      <div className="form-actions">
         {saved && <p role="status">Saved.</p>}
         <Button type="submit" disabled={busy}>
           Save webhook

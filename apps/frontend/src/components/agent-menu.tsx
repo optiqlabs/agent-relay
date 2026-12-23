@@ -1,36 +1,39 @@
-import { EllipsisH } from '@primeicons/react/ellipsis-h';
-import { Button } from '@primereact/ui/button';
-import { Menu } from '@primereact/ui/menu';
+import {
+  Button,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@agentrelay/ui';
+import { Ellipsis } from 'lucide-react';
+import { useRef } from 'react';
+import type { AgentDialog } from '../enums/agent-dialog.enum';
 import type { AgentMenuProps } from '../interfaces/agent-menu-props.interface';
-import './agent-menu.css';
 
 /** The less common actions of an agent. */
 export function AgentMenu({ name, items, onPick }: AgentMenuProps) {
+  // The dialog opens once the menu is gone, so that they do not both hold the focus.
+  const picked = useRef<AgentDialog>(undefined);
+
+  function openPicked() {
+    if (picked.current !== undefined) onPick(picked.current);
+    picked.current = undefined;
+  }
+
   return (
-    <Menu.Root>
-      <Menu.Trigger
-        as={Button}
-        size="small"
-        variant="text"
-        severity="secondary"
-        iconOnly
-        aria-label={`More for ${name}`}
-      >
-        <EllipsisH />
-      </Menu.Trigger>
-      <Menu.Portal>
-        <Menu.Positioner side="bottom" align="end" sideOffset={4}>
-          <Menu.Popup className="agent-menu">
-            <Menu.List>
-              {items.map(({ label, opens }) => (
-                <Menu.Item key={opens} onSelect={() => onPick(opens)}>
-                  {label}
-                </Menu.Item>
-              ))}
-            </Menu.List>
-          </Menu.Popup>
-        </Menu.Positioner>
-      </Menu.Portal>
-    </Menu.Root>
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button size="icon" variant="ghost" aria-label={`More for ${name}`}>
+          <Ellipsis />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent onCloseAutoFocus={openPicked}>
+        {items.map(({ label, opens }) => (
+          <DropdownMenuItem key={opens} onSelect={() => (picked.current = opens)}>
+            {label}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

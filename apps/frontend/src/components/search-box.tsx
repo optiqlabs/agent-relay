@@ -1,15 +1,7 @@
-import { Search } from '@primeicons/react/search';
-import { Times } from '@primeicons/react/times';
-import { Button } from '@primereact/ui/button';
-import { InputText } from '@primereact/ui/inputtext';
-import {
-  useEffect,
-  useRef,
-  type ChangeEvent,
-  type KeyboardEvent as ReactKeyboardEvent,
-} from 'react';
+import { Button, Input } from '@agentrelay/ui';
+import { Search, X } from 'lucide-react';
+import { useEffect, useRef } from 'react';
 import type { SearchBoxProps } from '../interfaces/search-box-props.interface';
-import './search-box.css';
 
 /** Finds things while the owner types. The "/" key moves to it from anywhere on the page. */
 export function SearchBox({ value, onChange }: SearchBoxProps) {
@@ -27,32 +19,35 @@ export function SearchBox({ value, onChange }: SearchBoxProps) {
   }, []);
 
   return (
-    <search className="search-box">
-      <Search className="search-box__icon" aria-hidden="true" />
-      <InputText
+    <search className="relative min-w-0 flex-1">
+      <Search
+        className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+        aria-hidden
+      />
+      <Input
         ref={input}
         type="text"
         enterKeyHint="search"
         aria-label="Search threads, messages and files"
         placeholder="Search"
         maxLength={200}
+        className="px-9"
         value={value}
-        onChange={(event: ChangeEvent<HTMLInputElement>) => onChange(event.currentTarget.value)}
-        onKeyDown={(event: ReactKeyboardEvent) => event.key === 'Escape' && onChange('')}
+        onChange={(event) => onChange(event.currentTarget.value)}
+        onKeyDown={(event) => event.key === 'Escape' && onChange('')}
       />
       {value && (
         <Button
-          className="search-box__clear"
-          size="small"
-          variant="text"
-          iconOnly
+          size="icon"
+          variant="ghost"
+          className="absolute inset-y-0 right-0.5 my-auto"
           aria-label="Clear the search"
           onClick={() => {
             onChange('');
             input.current?.focus();
           }}
         >
-          <Times />
+          <X />
         </Button>
       )}
     </search>

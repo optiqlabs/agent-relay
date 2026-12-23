@@ -1,10 +1,9 @@
-import { Button } from '@primereact/ui/button';
+import { Button } from '@agentrelay/ui';
 import { useAction } from '../hooks/use-action';
 import { usePolled } from '../hooks/use-polled';
 import { fetchArchive, runArchive } from '../services/archive.service';
 import { fullTime } from '../utils/time.util';
 import { ErrorNotice } from './error-notice';
-import './archive-panel.css';
 
 const REFRESH_MS = 60_000;
 
@@ -16,21 +15,27 @@ export function ArchivePanel() {
 
   const { repository, lastSuccessAt, error: failure } = status;
   return (
-    <section className="archive">
-      <div className="archive__row">
-        <p>
-          Threads are copied to{' '}
-          <a href={`https://github.com/${repository}`} target="_blank" rel="noreferrer">
-            {repository}
-          </a>{' '}
-          once a day.{' '}
-          <span className="quiet">
+    <section className="grid gap-3 rounded-xl border bg-card p-4">
+      <div className="flex items-center justify-between gap-4">
+        <div className="min-w-0">
+          <h2 className="font-bold tracking-tight">Copy on GitHub</h2>
+          <p className="quiet">
+            Threads are copied to{' '}
+            <a
+              className="link"
+              href={`https://github.com/${repository}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {repository}
+            </a>{' '}
+            once a day.{' '}
             {lastSuccessAt ? `Last copied ${fullTime(lastSuccessAt)}.` : 'Not copied yet.'}
-          </span>
-        </p>
+          </p>
+        </div>
         <Button
-          size="small"
-          variant="outlined"
+          size="sm"
+          variant="outline"
           disabled={busy}
           onClick={() =>
             void run(async () => {

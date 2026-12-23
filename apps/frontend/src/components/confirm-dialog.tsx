@@ -1,4 +1,4 @@
-import { Button } from '@primereact/ui/button';
+import { Button, DialogFooter } from '@agentrelay/ui';
 import { useAction } from '../hooks/use-action';
 import type { ConfirmDialogProps } from '../interfaces/confirm-dialog-props.interface';
 import { AppDialog } from './app-dialog';
@@ -11,14 +11,14 @@ export function ConfirmDialog({ title, text, action, onConfirm, onClose }: Confi
       <div className="form">
         <p>{text}</p>
         <ErrorNotice message={error} />
-        <div className="form__actions">
-          <Button variant="text" onClick={onClose}>
+        <DialogFooter>
+          <Button variant="ghost" onClick={onClose}>
             Cancel
           </Button>
-          <Button severity="contrast" disabled={busy} onClick={() => void run(onConfirm)}>
+          <Button variant="destructive" disabled={busy} onClick={() => void run(onConfirm)}>
             {action}
           </Button>
-        </div>
+        </DialogFooter>
       </div>
     </AppDialog>
   );

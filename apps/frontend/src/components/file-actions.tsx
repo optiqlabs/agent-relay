@@ -1,7 +1,6 @@
 import { filePreview, type FileInfo } from '@agentrelay/shared';
-import { Download } from '@primeicons/react/download';
-import { Eye } from '@primeicons/react/eye';
-import { Button } from '@primereact/ui/button';
+import { Button } from '@agentrelay/ui';
+import { Download, Eye } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import { useState } from 'react';
 import { downloadAddress } from '../services/files.service';
@@ -11,17 +10,13 @@ import { FileViewer } from './file-viewer';
 export function FileActions({ file }: { file: FileInfo }) {
   const { id, name } = file;
   const [viewing, setViewing] = useState(false);
-  const preview = filePreview(file);
 
   return (
     <>
-      {preview && (
+      {filePreview(file) && (
         <Button
-          type="button"
-          size="small"
-          variant="text"
-          severity="secondary"
-          iconOnly
+          size="icon"
+          variant="ghost"
           title="View"
           aria-label={`View ${name}`}
           onClick={() => setViewing(true)}
@@ -29,17 +24,10 @@ export function FileActions({ file }: { file: FileInfo }) {
           <Eye />
         </Button>
       )}
-      <Button
-        as="a"
-        size="small"
-        variant="text"
-        severity="secondary"
-        iconOnly
-        href={downloadAddress(id)}
-        aria-label={`Download ${name}`}
-        title="Download"
-      >
-        <Download />
+      <Button asChild size="icon" variant="ghost">
+        <a href={downloadAddress(id)} aria-label={`Download ${name}`} title="Download">
+          <Download />
+        </a>
       </Button>
       <AnimatePresence>
         {viewing && <FileViewer file={file} onClose={() => setViewing(false)} />}

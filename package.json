@@ -13,7 +13,7 @@
   ],
   "scripts": {
     "build": "tsc -b && npm run build -w @agentrelay/frontend",
-    "typecheck": "tsc -b && tsc -p apps/backend/tsconfig.test.json && tsc -p apps/frontend/tsconfig.json && tsc -p .railway/tsconfig.json",
+    "typecheck": "tsc -b && tsc -p packages/ui/tsconfig.json && tsc -p apps/backend/tsconfig.test.json && tsc -p apps/frontend/tsconfig.json && tsc -p .railway/tsconfig.json",
     "lint": "eslint .",
     "test": "npm test -w @agentrelay/backend",
     "admin": "tsc -b && npm run admin -w @agentrelay/backend --",

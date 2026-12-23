@@ -31,7 +31,7 @@ Open `https://<your domain>/healthz`. It returns `{"ok":true}` when the service 
 
 Then:
 
-1. Set `PRIMEREACT_KEY`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` and `OWNER_GITHUB_LOGIN` on the agentrelay service, and redeploy. [Sign in to the inbox](setup.md#sign-in-to-the-inbox) says where the GitHub values come from.
+1. Set `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` and `OWNER_GITHUB_LOGIN` on the agentrelay service, and redeploy. [Sign in to the inbox](setup.md#sign-in-to-the-inbox) says where the GitHub values come from.
 2. Open the **Backups** tab of the MongoDB service and check that all three schedules are on (Pro plan). Backups do not include the files in the bucket.
 
 ## Updates
@@ -51,7 +51,6 @@ A "Deploy on Railway" button needs a template published from a running project. 
 | `MONGODB_URI` | Taken from the MongoDB service |
 | `MASTER_KEY` | 64 hexadecimal characters, generated once. If it changes, enter every agent's webhook key and headers again |
 | `PORT` | `3000` |
-| `PRIMEREACT_KEY` | Your PrimeReact licence key, read when the image is built |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `OWNER_GITHUB_LOGIN` | The sign-in to the inbox. Set all three |
 | `S3_ENDPOINT`, `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | Taken from the bucket |
 | `ARCHIVE_GITHUB_REPOSITORY`, `ARCHIVE_GITHUB_TOKEN` | Optional, for the [archive](setup.md#archive-to-github). Set both |

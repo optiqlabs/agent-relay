@@ -1,10 +1,9 @@
-import { Trash } from '@primeicons/react/trash';
-import { Button } from '@primereact/ui/button';
+import { Button } from '@agentrelay/ui';
+import { Trash2 } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import { useState } from 'react';
 import type { RemoveButtonProps } from '../interfaces/remove-button-props.interface';
 import { ConfirmDialog } from './confirm-dialog';
-import './remove-button.css';
 
 const SECRET_HINT =
   'If it was a password or a key, replace it where it is used. If you archive to GitHub, the history there may still hold it.';
@@ -15,15 +14,13 @@ export function RemoveButton({ label, title, text, onRemove }: RemoveButtonProps
   return (
     <>
       <Button
-        className="remove-button"
-        size="small"
-        variant="text"
-        severity="secondary"
-        iconOnly
+        className="-my-1.5"
+        size="icon"
+        variant="ghost"
         aria-label={label}
         onClick={() => setAsking(true)}
       >
-        <Trash />
+        <Trash2 />
       </Button>
       <AnimatePresence>
         {asking && (

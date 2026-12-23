@@ -1,10 +1,9 @@
-import { Button } from '@primereact/ui/button';
+import { Button } from '@agentrelay/ui';
 import { useAction } from '../hooks/use-action';
 import type { WakeStatusProps } from '../interfaces/wake-status-props.interface';
 import { removeWake, testWake } from '../services/agents.service';
 import { fullTime } from '../utils/time.util';
 import { ErrorNotice } from './error-notice';
-import './wake-status.css';
 
 /** The last answer of the webhook and the last call from the agent, with a way to test both. */
 export function WakeStatus({ agent, onChanged }: WakeStatusProps) {
@@ -19,15 +18,15 @@ export function WakeStatus({ agent, onChanged }: WakeStatusProps) {
     });
 
   return (
-    <section className="wake-status" aria-label="Connection">
-      <dl>
-        <dt>Last wake-up</dt>
+    <section className="grid gap-3 border-t pt-4" aria-label="Connection">
+      <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1">
+        <dt className="font-semibold">Last wake-up</dt>
         <dd>
           {last
             ? `${last.ok ? 'Accepted' : 'Refused'}, ${last.text}, ${fullTime(last.at)}`
             : 'None yet'}
         </dd>
-        <dt>Last call from {name}</dt>
+        <dt className="font-semibold">Last call from {name}</dt>
         <dd>{lastSeenAt ? fullTime(lastSeenAt) : 'None yet. Check its connector and key.'}</dd>
       </dl>
       <p className="quiet">
@@ -35,11 +34,11 @@ export function WakeStatus({ agent, onChanged }: WakeStatusProps) {
         changes within a few minutes.
       </p>
       <ErrorNotice message={error} />
-      <div className="form__actions">
-        <Button variant="text" disabled={busy} onClick={() => void change(removeWake)}>
+      <div className="form-actions">
+        <Button variant="ghost" disabled={busy} onClick={() => void change(removeWake)}>
           Remove webhook
         </Button>
-        <Button variant="outlined" disabled={busy} onClick={() => void change(testWake)}>
+        <Button variant="outline" disabled={busy} onClick={() => void change(testWake)}>
           {busy ? 'Working…' : 'Send test'}
         </Button>
       </div>

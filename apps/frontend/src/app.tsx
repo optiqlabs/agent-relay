@@ -23,7 +23,7 @@ export function App() {
 
   if (!session) {
     return error ? (
-      <main className="page">
+      <main className="p-4">
         <ErrorNotice message={error} onRetry={() => void reload()} />
       </main>
     ) : null;

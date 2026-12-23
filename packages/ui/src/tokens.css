@@ -1,0 +1,33 @@
+/* Black, white and the greys between them, as HSL parts so that Tailwind can add an opacity. */
+:root {
+  --background: 0 0% 98%;
+  --foreground: 0 0% 0%;
+  --card: 0 0% 100%;
+  --card-foreground: 0 0% 0%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 0 0% 0%;
+  --primary: 0 0% 0%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 0 0% 92%;
+  --secondary-foreground: 0 0% 0%;
+  --muted: 0 0% 95%;
+  --muted-foreground: 0 0% 38%;
+  --accent: 0 0% 94%;
+  --accent-foreground: 0 0% 0%;
+  --border: 0 0% 88%;
+  --input: 0 0% 74%;
+  --ring: 0 0% 0%;
+  --radius: 0.5rem;
+
+  /* The navigation is black, so its focus ring is white. */
+  --sidebar: 0 0% 0%;
+  --sidebar-foreground: 0 0% 100%;
+
+  /* The squares behind the sign-in card and empty pages, drawn on a canvas. */
+  --grid-ink: 0 0% 0%;
+  --grid-opacity: 0.08;
+}
+
+[data-sidebar-surface] {
+  --ring: 0 0% 100%;
+}

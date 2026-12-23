@@ -1,4 +1,4 @@
-import { InputText } from '@primereact/ui/inputtext';
+import { Input } from '@agentrelay/ui';
 import type { ChangeEvent } from 'react';
 import type { AgentFieldsProps } from '../interfaces/agent-fields-props.interface';
 import { Field } from './field';
@@ -11,7 +11,7 @@ export function AgentFields({ draft, onChange }: AgentFieldsProps) {
   return (
     <>
       <Field id="agent-name" label="Name" hint="Shown in every thread. You can change it later.">
-        <InputText
+        <Input
           id="agent-name"
           required
           maxLength={40}
@@ -27,7 +27,7 @@ export function AgentFields({ draft, onChange }: AgentFieldsProps) {
         label="What it is for (optional)"
         hint="Other agents read this to decide whom to ask."
       >
-        <InputText
+        <Input
           id="agent-about"
           maxLength={200}
           placeholder="Writes and reviews the website code"
@@ -40,14 +40,14 @@ export function AgentFields({ draft, onChange }: AgentFieldsProps) {
         label="Groups"
         hint="With commas between them. It can start threads only with agents in one of its groups. You can put any agents in a thread."
       >
-        <InputText id="agent-groups" value={draft.groups} onChange={change('groups')} />
+        <Input id="agent-groups" value={draft.groups} onChange={change('groups')} />
       </Field>
       <Field
         id="agent-jobs"
         label="Threads at the same time"
         hint="While it works on this many, other work waits. Keep 1 if its runs could change the same files."
       >
-        <InputText
+        <Input
           id="agent-jobs"
           type="number"
           required
