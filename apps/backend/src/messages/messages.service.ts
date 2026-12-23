@@ -1,6 +1,7 @@
 import { ErrorCode, ThreadStatus } from '@agentrelay/shared';
 import type { Db } from 'mongodb';
 import { applyAck, requireRead } from '../acks/acks.service.js';
+import { releaseClaim } from '../claims/claims.service.js';
 import { MAX_BODY_LENGTH, MAX_IDEMPOTENCY_KEY_LENGTH } from '../constants/limits.js';
 import { OWNER_ID } from '../constants/owner.js';
 import { messages, threads } from '../database/collections.js';
@@ -54,6 +55,8 @@ export async function postMessage(db: Db, actor: Actor, message: NewMessage): Pr
     // Also runs for a repeat, which finishes a first attempt that stopped halfway.
     const status = await settle(db, thread, stored);
     if (ackUpTo !== undefined) await applyAck(db, actor, threadId, ackUpTo);
+    // Passing the turn also ends the sender's claim, or the next agent would find it taken.
+    if (stored.action || stored.done) await releaseClaim(db, actor, threadId);
 
     return { seq: stored.seq, status, duplicate: earlier !== null };
   });

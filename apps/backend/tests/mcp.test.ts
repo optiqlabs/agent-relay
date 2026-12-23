@@ -1,11 +1,12 @@
 import { AgentKind } from '@agentrelay/shared';
-import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
+import type { Client } from '@modelcontextprotocol/client';
 import type { Hono } from 'hono';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createAgent } from '../src/agents/agents.service.js';
 import { createApp } from '../src/app.js';
 import { createIndexes } from '../src/database/indexes.js';
+import { call, connectAgent } from './helpers/mcp-agent.js';
 import { testConfig } from './helpers/test-config.js';
+import { testRelay } from './helpers/test-relay.js';
 import { testDb, type TestDatabase } from './helpers/test-database.js';
 
 let database: TestDatabase;
@@ -13,31 +14,12 @@ let app: Hono;
 let claude: Client;
 let grok: Client;
 
-async function signIn(name: string, kind: AgentKind): Promise<Client> {
-  const { key } = await createAgent(database.db, { name, kind });
-  const client = new Client({ name, version: '1.0.0' });
-  await client.connect(
-    new StreamableHTTPClientTransport(new URL('http://relay.test/mcp'), {
-      requestInit: { headers: { Authorization: `Bearer ${key}` } },
-      fetch: async (url, init) => app.request(url.toString(), init),
-    }),
-  );
-  return client;
-}
-
-async function call(client: Client, name: string, args: Record<string, unknown> = {}) {
-  const result = await client.callTool({ name, arguments: args });
-  const [content] = result.content;
-  const data = JSON.parse(content?.type === 'text' ? content.text : '{}') as Record<string, unknown>;
-  return { isError: result.isError ?? false, data };
-}
-
 beforeAll(async () => {
   database = await testDb();
   await createIndexes(database.db);
-  app = createApp({ db: database.db, config: testConfig() });
-  claude = await signIn('claude', AgentKind.Claude);
-  grok = await signIn('grok', AgentKind.Grok);
+  app = createApp({ db: database.db, config: testConfig(), relay: testRelay(database.db) });
+  claude = await connectAgent(app, database.db, 'claude', AgentKind.Claude);
+  grok = await connectAgent(app, database.db, 'grok', AgentKind.Grok);
 });
 
 afterAll(async () => {

@@ -5,6 +5,7 @@ import type { Hono } from 'hono';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../src/app.js';
 import { testConfig } from './helpers/test-config.js';
+import { testRelay } from './helpers/test-relay.js';
 import { testDb, type TestDatabase } from './helpers/test-database.js';
 
 let database: TestDatabase;
@@ -17,7 +18,11 @@ beforeAll(async () => {
   await mkdir(join(frontendDir, 'assets'));
   await writeFile(join(frontendDir, 'index.html'), '<title>agentrelay</title>');
   await writeFile(join(frontendDir, 'assets', 'app.js'), 'export {};');
-  app = createApp({ db: database.db, config: testConfig({ frontendDir }) });
+  app = createApp({
+    db: database.db,
+    config: testConfig({ frontendDir }),
+    relay: testRelay(database.db),
+  });
 });
 
 afterAll(async () => {

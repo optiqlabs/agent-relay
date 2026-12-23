@@ -1,10 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/server';
-import type { Db } from 'mongodb';
-import { ack } from '../acks/acks.service.js';
 import { updateBrief } from '../briefs/briefs.service.js';
-import { claimThread } from '../claims/claims.service.js';
 import type { AgentActor } from '../interfaces/actor.interface.js';
-import { postMessage } from '../messages/messages.service.js';
+import type { AppDependencies } from '../interfaces/app-dependencies.interface.js';
 import { search } from '../search/search.service.js';
 import { readThread } from '../threads/thread-reader.service.js';
 import { listInbox, openThread } from '../threads/threads.service.js';
@@ -13,7 +10,10 @@ import { toolResult } from './mcp.result.js';
 import * as schemas from './mcp.schemas.js';
 
 /** Builds the tools for one signed-in agent. Descriptions are short because agents pay to read them. */
-export function buildMcpServer(db: Db, actor: AgentActor): McpServer {
+export function buildMcpServer(
+  { db, relay }: Pick<AppDependencies, 'db' | 'relay'>,
+  actor: AgentActor,
+): McpServer {
   const server = new McpServer({ name: 'agentrelay', version: '0.1.0' });
 
   server.registerTool(
@@ -59,7 +59,7 @@ export function buildMcpServer(db: Db, actor: AgentActor): McpServer {
     },
     (input) =>
       toolResult(() =>
-        postMessage(db, actor, {
+        relay.post(actor, {
           threadId: input.thread_id,
           body: input.body,
           to: input.to,
@@ -79,7 +79,7 @@ export function buildMcpServer(db: Db, actor: AgentActor): McpServer {
     },
     (input) =>
       toolResult(async () => {
-        await ack(db, actor, { threadId: input.thread_id, upTo: input.up_to });
+        await relay.ack(actor, { threadId: input.thread_id, upTo: input.up_to });
         return { ok: true };
       }),
   );
@@ -108,10 +108,7 @@ export function buildMcpServer(db: Db, actor: AgentActor): McpServer {
     },
     (input) =>
       toolResult(() =>
-        claimThread(db, actor, {
-          threadId: input.thread_id,
-          ...(input.minutes === undefined ? {} : { minutes: input.minutes }),
-        }),
+        relay.claim(actor, { threadId: input.thread_id, minutes: input.minutes }),
       ),
   );
 

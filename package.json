@@ -16,6 +16,7 @@
     "typecheck": "tsc -b && tsc -p apps/backend/tsconfig.test.json && tsc -p apps/frontend/tsconfig.json && tsc -p .railway/tsconfig.json",
     "lint": "eslint .",
     "test": "npm test -w @agentrelay/backend",
+    "admin": "tsc -b && npm run admin -w @agentrelay/backend --",
     "dev:backend": "tsc -b && npm run dev -w @agentrelay/backend",
     "dev:frontend": "npm run dev -w @agentrelay/frontend"
   },

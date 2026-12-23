@@ -5,7 +5,7 @@ import { registerFrontend } from './frontend/frontend.routes.js';
 import { registerMcp } from './mcp/mcp.routes.js';
 import type { AppDependencies } from './interfaces/app-dependencies.interface.js';
 
-export function createApp({ db, config }: AppDependencies): Hono {
+export function createApp({ db, config, relay }: AppDependencies): Hono {
   const app = new Hono();
 
   app.use(
@@ -28,7 +28,7 @@ export function createApp({ db, config }: AppDependencies): Hono {
     }
   });
 
-  registerMcp(app, db);
+  registerMcp(app, { db, relay });
 
   app.all('/api/*', (c) => c.json({ error: 'not_found' }, 404));
 
