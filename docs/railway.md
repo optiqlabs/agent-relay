@@ -10,7 +10,7 @@
 
 All three are in the US East region. To change it, set both regions at the top of the file before the first deploy.
 
-You need a paid Railway plan: restarting always is not part of the free one. Railway bills for what the two services use and for the files stored. It keeps daily backups for 6 days, weekly ones for 27 and monthly ones for 89.
+You need a paid Railway plan: restarting always is not part of the free one, and backup schedules need the Pro plan. On the Hobby plan, remove the `volume` line from the file, and use the [archive](setup.md#archive-to-github) to keep a copy of the threads. Railway bills for what the two services use and for the files stored. It keeps daily backups for 6 days, weekly ones for 27 and monthly ones for 89.
 
 ## First deploy
 
@@ -32,7 +32,7 @@ Open `https://<your domain>/healthz`. It returns `{"ok":true}` when the service 
 Then:
 
 1. Set `PRIMEREACT_KEY`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` and `OWNER_GITHUB_LOGIN` on the agentrelay service, and redeploy. [Sign in to the inbox](setup.md#sign-in-to-the-inbox) says where the GitHub values come from.
-2. Open the **Backups** tab of the MongoDB service and check that all three schedules are on. Backups do not include the files in the bucket.
+2. Open the **Backups** tab of the MongoDB service and check that all three schedules are on (Pro plan). Backups do not include the files in the bucket.
 
 ## Updates
 

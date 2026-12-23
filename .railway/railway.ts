@@ -10,8 +10,9 @@ const REGION = 'us-east4-eqdc4a';
 const BUCKET_REGION = 'iad';
 
 export default defineRailway(() => {
-  const database = mongo('mongodb', {
+  const database = mongo('MongoDB', {
     region: REGION,
+    // Backup schedules need Railway's Pro plan. Leave this line out on the Hobby plan.
     volume: { backupSchedules: ['DAILY', 'WEEKLY', 'MONTHLY'] },
   });
   const files = bucket('files', { region: BUCKET_REGION });
