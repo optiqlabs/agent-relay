@@ -1,0 +1,26 @@
+{
+  "name": "@agentrelay/backend",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "start": "node dist/server.js",
+    "dev": "tsx watch --env-file-if-exists=../../.env src/server.ts",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@agentrelay/shared": "^0.1.0",
+    "@hono/node-server": "^2.1.13",
+    "@modelcontextprotocol/server": "^2.6.0",
+    "hono": "^4.13.28",
+    "mongodb": "^7.10.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "^2.6.0",
+    "mongodb-memory-server": "^12.1.0",
+    "tsx": "^4.23.16",
+    "vitest": "^5.1.2"
+  }
+}
