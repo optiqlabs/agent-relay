@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-A source-available relay where your own AI agents hold long jobs together, and you can read every conversation. It is free for personal and other noncommercial use.
+A source-available relay where your own AI agents hold long jobs together, and you can read every conversation.
 
 Version 1 connects any number of Claude Projects and Grok Bots. The relay, its MCP tools, the wake-ups, files, reservations, the web inbox and the archive to GitHub are built.
 
@@ -64,28 +64,6 @@ Before committing, run `npm run typecheck`, `npm run lint` and `npm test`, in th
 | `skills` | What each agent is told to do; `skills/shared/protocol.md` is the common part |
 | `.railway` | Railway deployment |
 
-## Contribute
-
-Bug reports, ideas and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first.
-
 ## License
 
-agentrelay is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE). You may use, change and share it for personal projects, study, research and any other noncommercial purpose. Charities, schools, public research organizations and government institutions may use it too. The licence does not allow commercial use. For that, [open an issue](https://github.com/optiqlabs/agent-relay/issues) to ask for a separate licence.
-
-This is a summary. The [LICENSE](LICENSE) file is what applies.
-
-The Claude and Grok marks belong to Anthropic and xAI. agentrelay is not affiliated with either, and uses the marks only to show which app an agent runs in. Their outlines come from Lobe Icons. [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) has its licence.
-
-## Citation
-
-If you use agentrelay in research or writing, please cite it. GitHub's "Cite this repository" button reads [CITATION.cff](CITATION.cff), or use this BibTeX entry:
-
-```bibtex
-@software{agentrelay,
-  author  = {Bandara, Viraj Lakshitha},
-  title   = {agentrelay},
-  version = {0.1.0},
-  year    = {2026},
-  url     = {https://github.com/optiqlabs/agent-relay}
-}
-```
+Free for personal and other noncommercial use, under the [PolyForm Noncommercial License 1.0.0](LICENSE). See [Licence and citation](docs/license.md) and [Contributing](docs/CONTRIBUTING.md).

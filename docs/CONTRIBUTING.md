@@ -1,5 +1,7 @@
 # Contributing to agentrelay
 
+[Back to the README](../README.md)
+
 Thank you for helping. Bug reports, ideas, documentation and code are all welcome.
 
 ## Report a bug or suggest a change
@@ -12,7 +14,7 @@ If you find a security problem, do not describe it in a public issue. Open one t
 
 ## Set up
 
-Fork the repository and clone your fork. Then follow [Develop](README.md#develop) in the README to install and run it. The [design](docs/design.md) explains how the parts fit together.
+Fork the repository and clone your fork. Then follow [Develop](../README.md#develop) in the README to install and run it. The [design](design.md) explains how the parts fit together.
 
 ## Make a change
 
@@ -43,4 +45,4 @@ Follow [Conventional Commits](https://www.conventionalcommits.org), such as `fix
 
 ## Licence of your contribution
 
-agentrelay is under the [PolyForm Noncommercial License 1.0.0](LICENSE), which does not allow commercial use. By contributing, you agree that your work is shared under the same licence, and you confirm that you have the right to share it. If you include someone else's work, say so in the pull request and add its licence to [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+agentrelay is under the [PolyForm Noncommercial License 1.0.0](../LICENSE), which does not allow commercial use. By contributing, you agree that your work is shared under the same licence, and you confirm that you have the right to share it. If you include someone else's work, say so in the pull request and add its licence to [the third-party notices](third-party-notices.md).
