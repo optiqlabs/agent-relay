@@ -3,6 +3,7 @@ import { Hono } from 'hono';
 import { secureHeaders } from 'hono/secure-headers';
 import { apiRoutes } from './api/api.routes.js';
 import { authRoutes } from './auth/auth.routes.js';
+import { fileRoutes } from './files/files.routes.js';
 import { registerFrontend } from './frontend/frontend.routes.js';
 import { registerMcp } from './mcp/mcp.routes.js';
 import type { AppDependencies } from './interfaces/app-dependencies.interface.js';
@@ -33,6 +34,7 @@ export function createApp(deps: AppDependencies): Hono {
 
   registerMcp(app, deps);
   app.route('/api', apiRoutes(deps));
+  app.route('/files', fileRoutes(deps));
   app.route('/auth', authRoutes(deps));
 
   registerFrontend(app, config.frontendDir);

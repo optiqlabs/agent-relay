@@ -4,12 +4,19 @@ import { useState, type SyntheticEvent, type ChangeEvent } from 'react';
 import { useAction } from '../hooks/use-action';
 import type { MessageComposerProps } from '../interfaces/message-composer-props.interface';
 import { sendMessage } from '../services/threads.service';
+import { Attachments } from './attachments';
 import { CheckField } from './check-field';
 import { ErrorNotice } from './error-notice';
 import { NameChecks } from './name-checks';
 import './message-composer.css';
 
-export function MessageComposer({ threadId, members, paused, onSent }: MessageComposerProps) {
+export function MessageComposer({
+  threadId,
+  members,
+  files,
+  paused,
+  onChanged,
+}: MessageComposerProps) {
   const [body, setBody] = useState('');
   const [to, setTo] = useState(members);
   const [action, setAction] = useState(true);
@@ -22,7 +29,7 @@ export function MessageComposer({ threadId, members, paused, onSent }: MessageCo
       await sendMessage(threadId, { body, to, action, idempotencyKey });
       setBody('');
       setIdempotencyKey(crypto.randomUUID());
-      await onSent();
+      await onChanged();
     });
   }
 
@@ -38,6 +45,7 @@ export function MessageComposer({ threadId, members, paused, onSent }: MessageCo
         value={body}
         onChange={(event: ChangeEvent<HTMLTextAreaElement>) => setBody(event.currentTarget.value)}
       />
+      <Attachments threadId={threadId} files={files} onChanged={onChanged} />
       <ErrorNotice message={error} />
       <div className="composer__options">
         <NameChecks legend="To" names={members} selected={to} onChange={setTo} />

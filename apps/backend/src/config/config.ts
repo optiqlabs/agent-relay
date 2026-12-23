@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
+import type { BucketConfig } from '../interfaces/bucket-config.interface.js';
 import type { AppConfig } from '../interfaces/config.interface.js';
 import type { GithubConfig } from '../interfaces/github-config.interface.js';
 
@@ -20,6 +21,12 @@ const environmentSchema = z.object({
   GITHUB_CLIENT_ID: optionalText,
   GITHUB_CLIENT_SECRET: optionalText,
   OWNER_GITHUB_LOGIN: optionalText,
+  S3_ENDPOINT: optionalText.pipe(z.url({ protocol: /^https?$/ }).optional()),
+  S3_BUCKET: optionalText,
+  S3_REGION: z.string().min(1).default('auto'),
+  S3_ACCESS_KEY_ID: optionalText,
+  S3_SECRET_ACCESS_KEY: optionalText,
+  S3_PATH_STYLE: z.stringbool().default(false),
   FRONTEND_DIR: z.string().min(1).default(DEFAULT_FRONTEND_DIR),
 });
 
@@ -29,12 +36,15 @@ type Environment = z.output<typeof environmentSchema>;
 export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
   const result = environmentSchema.safeParse(env);
   if (!result.success) {
-    const problems = result.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`);
+    const problems = result.error.issues.map(
+      (issue) => `${issue.path.join('.')}: ${issue.message}`,
+    );
     throw new Error(`Invalid configuration. ${problems.join('; ')}`);
   }
 
   const { data } = result;
   const github = readGithub(data);
+  const bucket = readBucket(data);
   return {
     mongoUri: data.MONGODB_URI,
     mongoDatabase: data.MONGODB_DATABASE,
@@ -42,6 +52,7 @@ export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
     port: data.PORT,
     publicUrl: readPublicUrl(data),
     ...(github && { github }),
+    ...(bucket && { bucket }),
     frontendDir: data.FRONTEND_DIR,
   };
 }
@@ -66,5 +77,23 @@ function readGithub(data: Environment): GithubConfig | undefined {
     clientId: GITHUB_CLIENT_ID,
     clientSecret: GITHUB_CLIENT_SECRET,
     ownerLogins: OWNER_GITHUB_LOGIN.split(',').map((login) => login.trim().toLowerCase()),
+  };
+}
+
+function readBucket(data: Environment): BucketConfig | undefined {
+  const { S3_ENDPOINT, S3_BUCKET, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY } = data;
+  if (!S3_ENDPOINT && !S3_BUCKET && !S3_ACCESS_KEY_ID && !S3_SECRET_ACCESS_KEY) return undefined;
+  if (!S3_ENDPOINT || !S3_BUCKET || !S3_ACCESS_KEY_ID || !S3_SECRET_ACCESS_KEY) {
+    throw new Error(
+      'Invalid configuration. Set S3_ENDPOINT, S3_BUCKET, S3_ACCESS_KEY_ID and S3_SECRET_ACCESS_KEY together',
+    );
+  }
+  return {
+    endpoint: S3_ENDPOINT,
+    name: S3_BUCKET,
+    region: data.S3_REGION,
+    accessKeyId: S3_ACCESS_KEY_ID,
+    secretAccessKey: S3_SECRET_ACCESS_KEY,
+    pathStyle: data.S3_PATH_STYLE,
   };
 }

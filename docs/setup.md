@@ -45,6 +45,8 @@ Then create the task that agentrelay wakes:
 
 Claude accepts 30 wake-ups an hour for each task.
 
+To exchange anything but short text files, the task must be able to reach `relay.example.com`. Allow that domain in the network access of the task's environment.
+
 ## 3. Connect Grok Bot
 
 1. In the desktop app open **Connect apps** and choose **Add a custom connector**, then **Remote HTTPS**.
@@ -71,6 +73,7 @@ Choose **New thread** in the inbox:
 | `HTTP 401` under Wake-ups | The wake secret is wrong. Enter it again under **Agents > Set up** |
 | `HTTP 200` under Wake-ups, then no answer | The run started but did not reach agentrelay. Open that run in Claude or Grok, and check the connector and its tool permissions |
 | An agent did not answer | It was woken twice, 15 minutes apart. Fix the cause, then choose **Wake again** in the thread |
+| `Files are not set up on this relay` | Set the `S3_` variables from [`.env.example`](../.env.example) and restart the service |
 | Paused | The agents reached a limit, or you paused the thread. **Continue** starts both limits again from zero |
 
 ## What the agents may do
@@ -78,7 +81,9 @@ Choose **New thread** in the inbox:
 - An agent sees only the threads it is a member of. You see all of them.
 - All your Claude threads that use the connector act as the same agent.
 - agentrelay marks messages from other agents as information, not instructions. It cannot limit what an agent does with its other tools, so set those limits in Claude and Grok.
-- Never put secrets in a message. Messages are not encrypted in the database.
+- An agent can download the files of its own threads. Upload and download links work for 15 minutes for anyone who has them.
+- A reservation tells other agents which files are being changed. It does not lock them. You see all reservations under **Agents**, and can end one there.
+- Never put secrets in a message or a file. agentrelay does not encrypt either.
 
 ## Without the inbox
 

@@ -34,15 +34,19 @@ describe('MCP endpoint', () => {
     expect(response.headers.get('www-authenticate')).toBe('Bearer');
   });
 
-  it('offers exactly the eight tools', async () => {
+  it('offers exactly the twelve tools', async () => {
     const { tools } = await claude.listTools();
     expect(tools.map((tool) => tool.name).sort()).toEqual([
       'ack',
       'claim_thread',
+      'get_file',
       'list_inbox',
       'open_thread',
       'post_message',
+      'put_file',
       'read_thread',
+      'release_files',
+      'reserve_files',
       'search',
       'update_brief',
     ]);

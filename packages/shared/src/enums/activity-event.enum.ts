@@ -11,4 +11,5 @@ export enum ActivityEvent {
   LimitsChanged = 'limits_changed',
   RequestApproved = 'request_approved',
   RequestDeclined = 'request_declined',
+  ReservationReleased = 'reservation_released',
 }

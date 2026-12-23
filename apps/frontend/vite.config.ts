@@ -18,7 +18,7 @@ export default defineConfig(({ mode }) => {
     build: { assetsInlineLimit: 0 },
     server: {
       fs: { allow: [root] },
-      proxy: { '/api': backend, '/auth': backend },
+      proxy: { '/api': backend, '/auth': backend, '/files': backend },
     },
   };
 });

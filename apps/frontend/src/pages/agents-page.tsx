@@ -6,6 +6,7 @@ import { AddAgentDialog } from '../components/add-agent-dialog';
 import { AgentItem } from '../components/agent-item';
 import { AgentSetup } from '../components/agent-setup';
 import { ErrorNotice } from '../components/error-notice';
+import { ReservationList } from '../components/reservation-list';
 import { useAgents } from '../hooks/use-agents';
 import './agents-page.css';
 
@@ -52,6 +53,7 @@ export function AgentsPage() {
           />
         ))}
       </ul>
+      <ReservationList />
       {adding && (
         <AddAgentDialog
           onAdded={(key, kind) => void onAdded(key, kind)}

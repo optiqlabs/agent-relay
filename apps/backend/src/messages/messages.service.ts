@@ -6,6 +6,7 @@ import { MAX_BODY_LENGTH, MAX_IDEMPOTENCY_KEY_LENGTH } from '../constants/limits
 import { OWNER_ID } from '../constants/owner.js';
 import { skipOwnMessage } from '../cursors/cursors.service.js';
 import { messages, threads } from '../database/collections.js';
+import { sendFiles } from '../files/files.service.js';
 import { ActorType } from '../enums/actor-type.enum.js';
 import { RelayError } from '../errors/relay.error.js';
 import type { Actor } from '../interfaces/actor.interface.js';
@@ -38,6 +39,7 @@ export async function postMessage(db: Db, actor: Actor, message: NewMessage): Pr
     const stored = earlier ?? (await store(db, actor, thread, message));
     // Also runs for a repeat, which finishes a first attempt that stopped halfway.
     const status = await settle(db, thread, stored);
+    await sendFiles(db, stored);
     if (actor.type === ActorType.Owner) await skipOwnMessage(db, threadId, stored.seq);
     if (ackUpTo !== undefined) await applyAck(db, actor, threadId, ackUpTo);
     // Passing the turn also ends the sender's claim, or the next agent would find it taken.
@@ -51,7 +53,10 @@ function validate({ body, idempotencyKey, action, done, needsApproval }: NewMess
   requireText('body', body, MAX_BODY_LENGTH);
   requireText('idempotency key', idempotencyKey, MAX_IDEMPOTENCY_KEY_LENGTH);
   if (action && done) {
-    throw new RelayError(ErrorCode.Invalid, 'A message that finishes the thread cannot ask for action');
+    throw new RelayError(
+      ErrorCode.Invalid,
+      'A message that finishes the thread cannot ask for action',
+    );
   }
   if (needsApproval && (action || done)) {
     throw new RelayError(
@@ -104,11 +109,7 @@ function recipients(senderId: string, { memberIds }: ThreadRecord, to?: string[]
 }
 
 /** Applies a message to the thread's status, once. */
-async function settle(
-  db: Db,
-  thread: ThreadRecord,
-  message: MessageRecord,
-): Promise<ThreadStatus> {
+async function settle(db: Db, thread: ThreadRecord, message: MessageRecord): Promise<ThreadStatus> {
   if (message.seq <= thread.settledSeq) return thread.status;
 
   let { status } = thread;

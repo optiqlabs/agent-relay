@@ -24,6 +24,7 @@ const LABELS: Record<ActivityEvent, string> = {
   [ActivityEvent.LimitsChanged]: 'Limits changed',
   [ActivityEvent.RequestApproved]: 'Request approved',
   [ActivityEvent.RequestDeclined]: 'Request declined',
+  [ActivityEvent.ReservationReleased]: 'Reservation ended',
 };
 
 const loadNewest = () => fetchActivity();

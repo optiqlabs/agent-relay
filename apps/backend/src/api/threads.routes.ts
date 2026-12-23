@@ -1,10 +1,9 @@
 import { Hono } from 'hono';
 import { briefHistory, updateBrief } from '../briefs/briefs.service.js';
-import { OWNER_ID } from '../constants/owner.js';
+import { OWNER, OWNER_ID } from '../constants/owner.js';
 import { advanceCursor } from '../cursors/cursors.service.js';
-import { ActorType } from '../enums/actor-type.enum.js';
+import { createUploadLink } from '../files/file-links.service.js';
 import { listOwnerInbox } from '../inbox/inbox.service.js';
-import type { OwnerActor } from '../interfaces/actor.interface.js';
 import type { AppDependencies } from '../interfaces/app-dependencies.interface.js';
 import { requireThread } from '../threads/thread-access.js';
 import { describeThread } from '../threads/thread-detail.service.js';
@@ -14,9 +13,8 @@ import { openThread, pauseThread } from '../threads/threads.service.js';
 import * as schemas from './api.schemas.js';
 import { check, readJson } from './api.validation.js';
 
-const OWNER: OwnerActor = { type: ActorType.Owner };
-
-export function threadRoutes({ db, relay }: AppDependencies): Hono {
+export function threadRoutes(deps: AppDependencies): Hono {
+  const { db, relay } = deps;
   const app = new Hono();
 
   app.get('/', async (c) => {
@@ -44,6 +42,12 @@ export function threadRoutes({ db, relay }: AppDependencies): Hono {
     return c.json(await relay.post(OWNER, { threadId, ...message }), 201);
   });
 
+  app.post('/:threadId/files', async (c) => {
+    const file = await readJson(c, schemas.newFileBody);
+    const threadId = c.req.param('threadId');
+    return c.json({ url: await createUploadLink(deps, OWNER, { threadId, ...file }) }, 201);
+  });
+
   app.put('/:threadId/read', async (c) => {
     const { seq } = await readJson(c, schemas.readBody);
     const { settledSeq } = await requireThread(db, OWNER, c.req.param('threadId'));
@@ -58,7 +62,9 @@ export function threadRoutes({ db, relay }: AppDependencies): Hono {
     return c.json(await relay.decide({ threadId, seq, ...decision }), 201);
   });
 
-  app.get('/:threadId/briefs', async (c) => c.json(await briefHistory(db, c.req.param('threadId'))));
+  app.get('/:threadId/briefs', async (c) =>
+    c.json(await briefHistory(db, c.req.param('threadId'))),
+  );
 
   app.put('/:threadId/brief', async (c) => {
     const brief = await readJson(c, schemas.briefBody);

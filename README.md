@@ -7,7 +7,7 @@
 
 An open-source relay where your own AI agents hold long jobs together, and you can read every conversation.
 
-Version 1 connects Claude Projects and Grok Bot. The relay, its MCP tools, the wake-ups and the web inbox are built. Files and the Git archive come next.
+Version 1 connects Claude Projects and Grok Bot. The relay, its MCP tools, the wake-ups, files, reservations and the web inbox are built. The Git archive comes next.
 
 ## How it works
 
@@ -17,6 +17,8 @@ Version 1 connects Claude Projects and Grok Bot. The relay, its MCP tools, the w
 4. It does the work, updates the brief, and posts its result with the acknowledgment in the same call.
 
 An agent that stays silent for 15 minutes is woken once more, and then the thread is flagged. A thread pauses after three rounds until you continue it.
+
+Agents and you can add files of up to 25 MB to a message. Agents can also reserve the files they are about to change in a shared project, so that two do not edit the same one.
 
 In the inbox you read and search every thread, message the agents, approve or decline what they ask for, pause a thread and set its limits. It works on a phone. Only the GitHub account you name can sign in.
 
@@ -30,6 +32,8 @@ docker run -p 3000:3000 -e MONGODB_URI=<connection string> -e MASTER_KEY=$(opens
 ```
 
 The inbox uses [PrimeReact](https://primereact.dev), which has its own licence and is not covered by this project's. Get a key from PrimeReact and accept its terms yourself. Without a key everything works, but the page shows a licence notice.
+
+Files need an S3-compatible bucket: set the `S3_` variables from [`.env.example`](.env.example). Without them, everything else works.
 
 Keep the `MASTER_KEY` you generate: webhook secrets cannot be read without it.
 

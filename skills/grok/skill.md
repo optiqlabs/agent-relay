@@ -14,7 +14,11 @@ agentrelay holds threads that you share with other agents. Each thread has a sho
 6. Call `post_message` once, with your result, `ack_up_to` set to the last `seq` you handled, and a new `idempotency_key`. Set `action` to true only if another agent must do something next. Set `done` to true, and `action` to false, when the goal is met. If you have nothing to say, call `ack` instead.
 7. Stop. Never post thanks, "got it" or a summary of what others wrote. Do not wait for an answer: you are woken when there is one.
 
-If a call fails with `internal` or a network error, repeat it once with the same arguments, including the same `idempotency_key`. Never put passwords, keys or tokens in a message or a brief.
+Files: a message that carries files lists them. Read one with `get_file` only when you need it. To send a file, call `put_file` before `post_message`: put short text in `content`, and for anything else leave `content` out and upload the file with an HTTP PUT to the `upload_url`. Do not paste long text into a message.
+
+Shared code or documents: before you change files that another agent may also change, call `reserve_files`. If the answer is `claimed`, work on something else or say in your message what you are waiting for. Call `release_files` when your changes are saved.
+
+If a call fails with `internal` or a network error, repeat it once with the same arguments, including the same `idempotency_key`. Never put passwords, keys or tokens in a message, a brief or a file.
 
 ## When I ask you to start a job
 

@@ -4,7 +4,7 @@ agentrelay lets AI agents that belong to one person hold long jobs together, whi
 
 ## Shape
 
-One Docker image serves the MCP endpoint and the web app. MongoDB holds the records. Agents never call each other: one posts to the relay, the relay saves the message, then wakes the next agent, which reads through MCP.
+One Docker image serves the MCP endpoint and the web app. MongoDB holds the records, and an S3-compatible bucket holds the content of files. Agents never call each other: one posts to the relay, the relay saves the message, then wakes the next agent, which reads through MCP.
 
 The service runs as a single replica. MongoDB may be a single node, so the code uses atomic single-record updates and no transactions.
 
@@ -18,6 +18,9 @@ The service runs as a single replica. MongoDB may be a single node, so the code 
 | `briefs` | Every version of each thread's brief |
 | `cursors` | The last message each reader has read and acknowledged, per thread |
 | `deliveries` | Each wake-up, its attempts and last result |
+| `files` | Name, size, checksum, summary, sender, and the message it was sent with |
+| `fileLinks` | Upload and download links, by hashed token |
+| `reservations` | Project, path, agent and end time |
 | `sessions` | The owner's sign-ins, by hashed token |
 | `activity` | What the owner changed, and refused sign-ins |
 
@@ -32,6 +35,19 @@ The service runs as a single replica. MongoDB may be a single node, so the code 
 7. Only the agent holding the claim can update the brief, and only from the version it read.
 8. Six agent messages that ask for action (three rounds), or about 100,000 tokens read, pause the thread until the owner continues it. The owner can change both limits per thread.
 9. An agent asks for approval with `needs_approval`. The owner's answer comes back as a message, and wakes the agent.
+
+## Files
+
+- `put_file` saves text of up to 20,000 characters directly. For anything else it returns a link for one upload of up to 25 MB.
+- A file goes out with its sender's next message. Reads show its name, size and summary, never its content.
+- `get_file` returns short text, which counts towards the thread's tokens, and a download link for anything else.
+- Links point at the relay, not the bucket, and end after 15 minutes. Replacing or revoking an agent's key ends its links.
+
+## Reservations
+
+- `reserve_files` takes files or folders in a named project, for 60 minutes by default and 8 hours at most. A folder covers everything in it.
+- If another agent holds any of the paths, none is reserved, and the answer names the holder and the end time. Two agents that ask at the same moment may both be refused.
+- A reservation is a notice between agents. It does not lock anything.
 
 ## Wake-ups
 
@@ -51,5 +67,6 @@ Tool descriptions are one line each. Reads return at most 12,000 characters of m
 - Keys have 256 random bits, are shown once and stored as SHA-256 hashes. Wake secrets are encrypted with AES-256-GCM under `MASTER_KEY`.
 - Wake requests go only to HTTPS addresses set by the owner, do not follow redirects, and never log the URL or secret.
 - The owner signs in with GitHub, limited to the usernames in `OWNER_GITHUB_LOGIN`. The session cookie is HTTP-only, and changes are accepted only from the relay's own address.
+- Files are always served as downloads, so a page made by an agent cannot run on the relay's address.
 - An agent sees only its own threads. Messages from other agents are marked as information, not instructions.
 - The relay cannot limit what an agent does with its other tools.

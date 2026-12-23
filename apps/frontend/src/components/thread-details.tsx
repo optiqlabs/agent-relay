@@ -4,6 +4,7 @@ import { Button } from '@primereact/ui/button';
 import { Drawer } from '@primereact/ui/drawer';
 import type { ThreadDetailsProps } from '../interfaces/thread-details-props.interface';
 import { BriefSection } from './brief-section';
+import { FilesSection } from './files-section';
 import { LimitsSection } from './limits-section';
 import { WakeLog } from './wake-log';
 import './thread-details.css';
@@ -35,6 +36,7 @@ export function ThreadDetails({ detail, onChanged, onClose }: ThreadDetailsProps
             <div className="details">
               <BriefSection threadId={detail.threadId} brief={detail.brief} onChanged={onChanged} />
               <LimitsSection detail={detail} onChanged={onChanged} />
+              <FilesSection files={detail.files} />
               <WakeLog wakeUps={detail.wakeUps} />
             </div>
           </Drawer.Content>

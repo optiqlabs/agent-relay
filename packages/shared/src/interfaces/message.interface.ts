@@ -1,4 +1,5 @@
 import type { ApprovalStatus } from '../enums/approval-status.enum.js';
+import type { FileInfo } from './file-info.interface.js';
 
 export interface Message {
   /** Position in the thread, starting at 1. */
@@ -11,5 +12,6 @@ export interface Message {
   action: boolean;
   /** Set when the sender asked the owner for a decision. */
   approval?: ApprovalStatus;
+  files?: FileInfo[];
   createdAt: Date;
 }

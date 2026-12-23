@@ -3,6 +3,7 @@ import type { MessageItemProps } from '../interfaces/message-item-props.interfac
 import { joinNames } from '../utils/list.util';
 import { fullTime, shortTime } from '../utils/time.util';
 import { DecisionForm } from './decision-form';
+import { FileLink } from './file-link';
 import { ReceiptRings } from './receipt-rings';
 import './message-item.css';
 
@@ -14,7 +15,7 @@ const DECIDED: Record<ApprovalStatus, string> = {
 
 export function MessageItem(props: MessageItemProps) {
   const { threadId, message, members, canDecide, onDecided } = props;
-  const { seq, from, fromAgent, to, body, approval, createdAt } = message;
+  const { seq, from, fromAgent, to, body, approval, files, createdAt } = message;
   const recipients = members.filter(({ id }) => to.includes(id));
 
   return (
@@ -27,6 +28,15 @@ export function MessageItem(props: MessageItemProps) {
         </time>
       </p>
       <p className="message__body pre">{body}</p>
+      {files && (
+        <ul>
+          {files.map((file) => (
+            <li key={file.id}>
+              <FileLink file={file} />
+            </li>
+          ))}
+        </ul>
+      )}
       {approval === ApprovalStatus.Pending && canDecide ? (
         <DecisionForm threadId={threadId} seq={seq} agent={from} onDecided={onDecided} />
       ) : (

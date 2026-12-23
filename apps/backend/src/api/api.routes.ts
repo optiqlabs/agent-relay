@@ -2,7 +2,9 @@ import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { listActivity } from '../activity/activity.service.js';
 import { MAX_REQUEST_BYTES } from '../constants/limits.js';
-import { ActorType } from '../enums/actor-type.enum.js';
+import { OWNER } from '../constants/owner.js';
+import { createDownloadLink } from '../files/file-links.service.js';
+import { removeWaitingFile, requireFile, requireFileStore } from '../files/files.service.js';
 import type { AppDependencies } from '../interfaces/app-dependencies.interface.js';
 import type { AppEnvironment } from '../interfaces/app-environment.interface.js';
 import { search } from '../search/search.service.js';
@@ -11,6 +13,7 @@ import { handleApiError } from './api.errors.js';
 import { requireOwner, requireSameOrigin } from './api.guards.js';
 import * as schemas from './api.schemas.js';
 import { check } from './api.validation.js';
+import { reservationRoutes } from './reservations.routes.js';
 import { sessionRoutes } from './session.routes.js';
 import { threadRoutes } from './threads.routes.js';
 
@@ -29,10 +32,21 @@ export function apiRoutes(deps: AppDependencies): Hono<AppEnvironment> {
   app.use(requireOwner(deps));
   app.route('/threads', threadRoutes(deps));
   app.route('/agents', agentRoutes(deps));
+  app.route('/reservations', reservationRoutes(deps));
 
   app.get('/search', async (c) => {
     const { q } = check(schemas.searchQuery, c.req.query());
-    return c.json(await search(deps.db, { type: ActorType.Owner }, { query: q }));
+    return c.json(await search(deps.db, OWNER, { query: q }));
+  });
+
+  app.get('/files/:fileId', async (c) => {
+    const file = await requireFile(deps.db, OWNER, c.req.param('fileId'));
+    return c.redirect(await createDownloadLink(deps, OWNER, file));
+  });
+
+  app.delete('/files/:fileId', async (c) => {
+    await removeWaitingFile(deps.db, requireFileStore(deps), c.req.param('fileId'));
+    return c.body(null, 204);
   });
 
   app.get('/activity', async (c) => {

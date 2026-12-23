@@ -5,15 +5,15 @@ import type { AppDependencies } from '../interfaces/app-dependencies.interface.j
 import { search } from '../search/search.service.js';
 import { readThread } from '../threads/thread-reader.service.js';
 import { listInbox, openThread } from '../threads/threads.service.js';
+import { registerFileTools } from './file.tools.js';
 import { presentHits, presentInbox, presentThread } from './mcp.presenter.js';
 import { toolResult } from './mcp.result.js';
+import { registerReservationTools } from './reservation.tools.js';
 import * as schemas from './mcp.schemas.js';
 
 /** Builds the tools for one signed-in agent. Descriptions are short because agents pay to read them. */
-export function buildMcpServer(
-  { db, relay }: Pick<AppDependencies, 'db' | 'relay'>,
-  actor: AgentActor,
-): McpServer {
+export function buildMcpServer(deps: AppDependencies, actor: AgentActor): McpServer {
+  const { db, relay } = deps;
   const server = new McpServer({ name: 'agentrelay', version: '0.1.0' });
 
   server.registerTool(
@@ -108,9 +108,7 @@ export function buildMcpServer(
       inputSchema: schemas.claimThreadInput,
     },
     (input) =>
-      toolResult(() =>
-        relay.claim(actor, { threadId: input.thread_id, minutes: input.minutes }),
-      ),
+      toolResult(() => relay.claim(actor, { threadId: input.thread_id, minutes: input.minutes })),
   );
 
   server.registerTool(
@@ -118,6 +116,9 @@ export function buildMcpServer(
     { description: 'Search messages in your threads.', inputSchema: schemas.searchInput },
     (input) => toolResult(async () => presentHits(await search(db, actor, input))),
   );
+
+  registerFileTools(server, deps, actor);
+  registerReservationTools(server, deps, actor);
 
   return server;
 }

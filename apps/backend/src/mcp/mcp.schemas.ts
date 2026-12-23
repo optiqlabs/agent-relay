@@ -49,3 +49,26 @@ export const claimThreadInput = z.object({
 });
 
 export const searchInput = z.object({ query: z.string() });
+
+export const putFileInput = z.object({
+  thread_id: threadId,
+  name: z.string(),
+  summary: z.string().describe('One line on what is in it'),
+  content: z.string().optional().describe('Text up to 20,000 characters; leave out for a link'),
+});
+
+export const getFileInput = z.object({
+  file_id: z.string(),
+  link: z.boolean().optional().describe('True for a download link even if the file is short text'),
+});
+
+export const reserveFilesInput = z.object({
+  project: z.string().describe('Same name for every agent, such as owner/repository'),
+  paths: z.array(z.string()).describe('Files, or folders with everything in them'),
+  minutes: z.number().optional().describe('60 by default'),
+});
+
+export const releaseFilesInput = z.object({
+  project: z.string(),
+  paths: z.array(z.string()).optional().describe('All of yours in the project by default'),
+});

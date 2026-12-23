@@ -4,7 +4,10 @@ import type { AgentRecord } from '../interfaces/agent-record.interface.js';
 import type { BriefRecord } from '../interfaces/brief-record.interface.js';
 import type { CursorRecord } from '../interfaces/cursor-record.interface.js';
 import type { DeliveryRecord } from '../interfaces/delivery-record.interface.js';
+import type { FileLinkRecord } from '../interfaces/file-link-record.interface.js';
+import type { FileRecord } from '../interfaces/file-record.interface.js';
 import type { MessageRecord } from '../interfaces/message-record.interface.js';
+import type { ReservationRecord } from '../interfaces/reservation-record.interface.js';
 import type { SessionRecord } from '../interfaces/session-record.interface.js';
 import type { ThreadRecord } from '../interfaces/thread-record.interface.js';
 
@@ -15,4 +18,8 @@ export const threads = (db: Db): Collection<ThreadRecord> => db.collection('thre
 export const messages = (db: Db): Collection<MessageRecord> => db.collection('messages');
 export const briefs = (db: Db): Collection<BriefRecord> => db.collection('briefs');
 export const cursors = (db: Db): Collection<CursorRecord> => db.collection('cursors');
+export const files = (db: Db): Collection<FileRecord> => db.collection('files');
+export const fileLinks = (db: Db): Collection<FileLinkRecord> => db.collection('fileLinks');
+export const reservations = (db: Db): Collection<ReservationRecord> =>
+  db.collection('reservations');
 export const deliveries = (db: Db): Collection<DeliveryRecord> => db.collection('deliveries');

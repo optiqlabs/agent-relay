@@ -6,6 +6,7 @@ import { WAKE_LOG_SIZE } from '../constants/limits.js';
 import { findCursor } from '../cursors/cursors.service.js';
 import { deliveries, threads } from '../database/collections.js';
 import { RelayError } from '../errors/relay.error.js';
+import { listThreadFiles } from '../files/files.service.js';
 import { countTurns } from './thread-limits.service.js';
 
 /** What the owner sees about a thread beside its messages. */
@@ -13,7 +14,7 @@ export async function describeThread(db: Db, threadId: string): Promise<ThreadDe
   const thread = await threads(db).findOne({ _id: threadId });
   if (!thread) throw new RelayError(ErrorCode.NotFound, 'There is no thread with this ID');
 
-  const [brief, turns, members, wakes] = await Promise.all([
+  const [brief, turns, members, files, wakes] = await Promise.all([
     latestBrief(db, threadId),
     countTurns(db, thread),
     Promise.all(
@@ -22,6 +23,7 @@ export async function describeThread(db: Db, threadId: string): Promise<ThreadDe
         return { id, readSeq, ackSeq };
       }),
     ),
+    listThreadFiles(db, threadId),
     deliveries(db).find({ threadId }).sort({ createdAt: -1 }).limit(WAKE_LOG_SIZE).toArray(),
   ]);
 
@@ -34,6 +36,7 @@ export async function describeThread(db: Db, threadId: string): Promise<ThreadDe
     limits: thread.limits,
     used: { turns, tokens: thread.tokensServed - thread.tokensFrom },
     ...(thread.claim && hasLiveClaim(thread, new Date()) && { claim: thread.claim }),
+    files,
     wakeUps: wakes.map(({ _id, agentId, seq, status, attempts, lastAttemptAt, lastResult }) => ({
       id: _id,
       agentId,

@@ -1,3 +1,4 @@
+import type { BucketConfig } from './bucket-config.interface.js';
 import type { GithubConfig } from './github-config.interface.js';
 
 export interface AppConfig {
@@ -10,6 +11,8 @@ export interface AppConfig {
   publicUrl: string;
   /** Left out until the owner sets up the GitHub sign-in. */
   github?: GithubConfig;
+  /** Left out until the owner sets up a bucket for files. */
+  bucket?: BucketConfig;
   /** Folder that holds the built frontend. */
   frontendDir: string;
 }

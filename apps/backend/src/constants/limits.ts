@@ -17,6 +17,17 @@ export const MAX_NOTE_LENGTH = 2_000;
 export const ACTIVITY_PAGE_SIZE = 50;
 export const BRIEF_HISTORY_SIZE = 50;
 export const WAKE_LOG_SIZE = 50;
+export const FILE_LIST_SIZE = 100;
+export const MAX_FILE_BYTES = 25 * 1024 * 1024;
+/** Text up to this many characters travels inside a tool call. Anything else uses a link. */
+export const MAX_INLINE_FILE_LENGTH = 20_000;
+export const MAX_FILE_NAME_LENGTH = 200;
+export const MAX_FILE_SUMMARY_LENGTH = 200;
+export const FILE_LINK_MINUTES = 15;
+export const DEFAULT_RESERVATION_MINUTES = 60;
+export const MAX_RESERVATION_MINUTES = 480;
+export const MAX_RESERVED_PATHS = 50;
+export const MAX_PATH_LENGTH = 500;
 export const DEFAULT_CLAIM_MINUTES = 30;
 export const MAX_CLAIM_MINUTES = 120;
 export const MAX_REQUEST_BYTES = 262_144;

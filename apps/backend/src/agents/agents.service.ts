@@ -2,7 +2,7 @@ import { ActivityEvent, ErrorCode, type Agent, type AgentKey } from '@agentrelay
 import type { Db } from 'mongodb';
 import { recordActivity } from '../activity/activity.service.js';
 import { OWNER_ID } from '../constants/owner.js';
-import { agents } from '../database/collections.js';
+import { agents, fileLinks, reservations } from '../database/collections.js';
 import { RelayError } from '../errors/relay.error.js';
 import type { AgentRecord } from '../interfaces/agent-record.interface.js';
 import type { NewAgent } from '../interfaces/new-agent.interface.js';
@@ -58,6 +58,7 @@ export async function rotateKey(db: Db, agentId: string): Promise<AgentKey> {
     { $set: { keyHash: hashKey(key) }, $unset: { revokedAt: '' } },
   );
   requireAgentFound(result.matchedCount, agentId);
+  await fileLinks(db).deleteMany({ ownerId: agentId });
   await recordActivity(db, ActivityEvent.KeyRotated, agentId);
   return { agentId, key };
 }
@@ -68,6 +69,10 @@ export async function revokeAgent(db: Db, agentId: string): Promise<void> {
     { $set: { revokedAt: new Date() }, $unset: { wake: '' } },
   );
   requireAgentFound(result.matchedCount, agentId);
+  await Promise.all([
+    fileLinks(db).deleteMany({ ownerId: agentId }),
+    reservations(db).deleteMany({ agentId }),
+  ]);
   await recordActivity(db, ActivityEvent.AgentRevoked, agentId);
 }
 

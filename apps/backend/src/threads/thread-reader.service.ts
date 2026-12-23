@@ -1,5 +1,6 @@
 import {
   ReceiptStatus,
+  type FileInfo,
   type Message,
   type MessagePage,
   type Receipt,
@@ -11,6 +12,7 @@ import { latestBrief } from '../briefs/briefs.service.js';
 import { READ_BUDGET, READ_PAGE_SIZE } from '../constants/limits.js';
 import { advanceCursor, findCursor } from '../cursors/cursors.service.js';
 import { messages } from '../database/collections.js';
+import { listSentFiles } from '../files/files.service.js';
 import { ActorType } from '../enums/actor-type.enum.js';
 import type { Actor } from '../interfaces/actor.interface.js';
 import type { MessageRecord } from '../interfaces/message-record.interface.js';
@@ -27,7 +29,7 @@ export async function readHistory(
   before = Number.MAX_SAFE_INTEGER,
 ): Promise<MessagePage> {
   const { records, hasMore } = await readOlder(db, threadId, before);
-  return { messages: records.map(toMessage), hasMore };
+  return { messages: await toMessages(db, threadId, records), hasMore };
 }
 
 /** Returns what the reader has not acknowledged yet, so a crashed run loses nothing. */
@@ -40,14 +42,16 @@ export async function readThread(db: Db, actor: Actor, request: ReadRequest): Pr
   const [brief, receipts, page] = await Promise.all([
     latestBrief(db, threadId),
     latestReceipts(db, threadId, readerId),
-    before === undefined
-      ? readNew(db, threadId, readerId, after)
-      : readOlder(db, threadId, before),
+    before === undefined ? readNew(db, threadId, readerId, after) : readOlder(db, threadId, before),
   ]);
 
+  const found = await toMessages(db, threadId, page.records);
   const newBrief = brief.version === haveBriefVersion ? undefined : brief;
   if (actor.type === ActorType.Agent) {
-    const texts = page.records.map(({ body }) => body);
+    const texts = found.flatMap(({ body, files = [] }) => [
+      body,
+      ...files.map(({ name, summary }) => name + summary),
+    ]);
     await countTokens(db, threadId, newBrief ? [newBrief.text, ...texts] : texts);
   }
 
@@ -55,18 +59,13 @@ export async function readThread(db: Db, actor: Actor, request: ReadRequest): Pr
     title: thread.title,
     status: thread.status,
     ...(newBrief && { brief: newBrief }),
-    messages: page.records.map(toMessage),
+    messages: found,
     hasMore: page.hasMore,
     receipts,
   };
 }
 
-async function readNew(
-  db: Db,
-  threadId: string,
-  readerId: string,
-  after = 0,
-): Promise<RecordPage> {
+async function readNew(db: Db, threadId: string, readerId: string, after = 0): Promise<RecordPage> {
   const { ackSeq } = await findCursor(db, threadId, readerId);
   const start = Math.max(ackSeq, after);
   const found = await messages(db)
@@ -115,7 +114,16 @@ async function latestReceipts(db: Db, threadId: string, senderId: string): Promi
   );
 }
 
-function toMessage(record: MessageRecord): Message {
+async function toMessages(db: Db, threadId: string, records: MessageRecord[]): Promise<Message[]> {
+  const files = await listSentFiles(
+    db,
+    threadId,
+    records.map(({ seq }) => seq),
+  );
+  return records.map((record) => toMessage(record, files.get(record.seq)));
+}
+
+function toMessage(record: MessageRecord, files?: FileInfo[]): Message {
   return {
     seq: record.seq,
     from: record.senderId,
@@ -124,6 +132,7 @@ function toMessage(record: MessageRecord): Message {
     body: record.body,
     action: record.action,
     ...(record.approval && { approval: record.approval }),
+    ...(files && { files }),
     createdAt: record.createdAt,
   };
 }

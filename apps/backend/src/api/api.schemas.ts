@@ -31,6 +31,8 @@ export const newMessageBody = z.object({
   idempotencyKey: z.string(),
 });
 
+export const newFileBody = z.object({ name: z.string(), summary: z.string() });
+
 export const readBody = z.object({ seq });
 
 export const briefBody = z.object({ expectedVersion: seq, text: z.string() });

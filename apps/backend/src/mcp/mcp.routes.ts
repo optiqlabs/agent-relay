@@ -6,7 +6,7 @@ import { ActorType } from '../enums/actor-type.enum.js';
 import type { AppDependencies } from '../interfaces/app-dependencies.interface.js';
 import { buildMcpServer } from './mcp.server.js';
 
-export function registerMcp(app: Hono, deps: Pick<AppDependencies, 'db' | 'relay'>): void {
+export function registerMcp(app: Hono, deps: AppDependencies): void {
   app.all('/mcp', async (c) => {
     const agent = await authenticate(deps.db, c.req.header('authorization'));
     if (!agent) {

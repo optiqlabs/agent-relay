@@ -127,8 +127,9 @@ export function ThreadView({ threadId }: { threadId: string }) {
         <MessageComposer
           threadId={threadId}
           members={members.map(({ id }) => id)}
+          files={detail.files.filter(({ from, seq }) => from === 'owner' && seq === undefined)}
           paused={status === ThreadStatus.Paused}
-          onSent={reload}
+          onChanged={reload}
         />
       )}
       {showDetails && (

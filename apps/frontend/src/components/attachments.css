@@ -1,0 +1,11 @@
+.attachments {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+.attachments__file {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
