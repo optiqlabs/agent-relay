@@ -2,10 +2,13 @@ import { serve } from '@hono/node-server';
 import { createApp } from './app.js';
 import { loadConfig } from './config/config.js';
 import { connect } from './database/database.js';
+import { createIndexes } from './database/indexes.js';
 
 const config = loadConfig(process.env);
 const client = await connect(config.mongoUri);
-const app = createApp({ db: client.db(config.mongoDatabase), config });
+const db = client.db(config.mongoDatabase);
+await createIndexes(db);
+const app = createApp({ db, config });
 
 const server = serve({ fetch: app.fetch, port: config.port }, ({ port }) => {
   console.log(`agentrelay is listening on port ${port}`);

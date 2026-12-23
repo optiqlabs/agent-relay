@@ -2,6 +2,7 @@ import type { Health } from '@agentrelay/shared';
 import { Hono } from 'hono';
 import { secureHeaders } from 'hono/secure-headers';
 import { registerFrontend } from './frontend/frontend.routes.js';
+import { registerMcp } from './mcp/mcp.routes.js';
 import type { AppDependencies } from './interfaces/app-dependencies.interface.js';
 
 export function createApp({ db, config }: AppDependencies): Hono {
@@ -26,6 +27,8 @@ export function createApp({ db, config }: AppDependencies): Hono {
       return c.json<Health>({ ok: false }, 503);
     }
   });
+
+  registerMcp(app, db);
 
   app.all('/api/*', (c) => c.json({ error: 'not_found' }, 404));
 

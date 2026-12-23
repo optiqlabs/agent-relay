@@ -1,0 +1,137 @@
+import { ErrorCode, ThreadStatus } from '@agentrelay/shared';
+import type { Db } from 'mongodb';
+import { applyAck, requireRead } from '../acks/acks.service.js';
+import { MAX_BODY_LENGTH, MAX_IDEMPOTENCY_KEY_LENGTH } from '../constants/limits.js';
+import { OWNER_ID } from '../constants/owner.js';
+import { messages, threads } from '../database/collections.js';
+import { ActorType } from '../enums/actor-type.enum.js';
+import { RelayError } from '../errors/relay.error.js';
+import type { Actor } from '../interfaces/actor.interface.js';
+import type { MessageRecord } from '../interfaces/message-record.interface.js';
+import type { ThreadRecord } from '../interfaces/thread-record.interface.js';
+import { requireThread } from '../threads/thread-access.js';
+import { withThreadLock } from '../threads/thread-lock.js';
+import { actorId } from '../utils/actor.util.js';
+import { newId } from '../utils/id.util.js';
+import { requireText } from '../utils/validation.util.js';
+import { lastSeq } from './last-seq.js';
+
+export interface NewMessage {
+  threadId: string;
+  body: string;
+  /** Defaults to every other member. */
+  to?: string[] | undefined;
+  /** True when the recipients must do something. */
+  action: boolean;
+  /** The same key always means the same message, so a retry is stored once. */
+  idempotencyKey: string;
+  done?: boolean | undefined;
+  /** Acknowledges in the same call. */
+  ackUpTo?: number | undefined;
+}
+
+export interface PostResult {
+  seq: number;
+  status: ThreadStatus;
+  duplicate: boolean;
+}
+
+export async function postMessage(db: Db, actor: Actor, message: NewMessage): Promise<PostResult> {
+  const { threadId, ackUpTo } = message;
+  validate(message);
+  await requireThread(db, actor, threadId);
+
+  return withThreadLock(db, threadId, async () => {
+    const thread = await requireThread(db, actor, threadId);
+    if (ackUpTo !== undefined) await requireRead(db, actor, threadId, ackUpTo);
+
+    const earlier = await messages(db).findOne({
+      threadId,
+      senderId: actorId(actor),
+      idempotencyKey: message.idempotencyKey,
+    });
+    const stored = earlier ?? (await store(db, actor, thread, message));
+    // Also runs for a repeat, which finishes a first attempt that stopped halfway.
+    const status = await settle(db, thread, stored);
+    if (ackUpTo !== undefined) await applyAck(db, actor, threadId, ackUpTo);
+
+    return { seq: stored.seq, status, duplicate: earlier !== null };
+  });
+}
+
+function validate({ body, idempotencyKey, action, done }: NewMessage): void {
+  requireText('body', body, MAX_BODY_LENGTH);
+  requireText('idempotency key', idempotencyKey, MAX_IDEMPOTENCY_KEY_LENGTH);
+  if (action && done) {
+    throw new RelayError(ErrorCode.Invalid, 'A message that finishes the thread cannot ask for action');
+  }
+}
+
+async function store(
+  db: Db,
+  actor: Actor,
+  thread: ThreadRecord,
+  message: NewMessage,
+): Promise<MessageRecord> {
+  if (thread.status === ThreadStatus.Done) {
+    throw new RelayError(ErrorCode.Invalid, 'This thread is finished');
+  }
+
+  const record: MessageRecord = {
+    _id: newId('msg'),
+    threadId: thread._id,
+    seq: (await lastSeq(db, thread._id)) + 1,
+    senderType: actor.type,
+    senderId: actorId(actor),
+    to: recipients(actorId(actor), thread, message.to),
+    body: message.body,
+    action: message.action,
+    done: message.done ?? false,
+    idempotencyKey: message.idempotencyKey,
+    createdAt: new Date(),
+  };
+  await messages(db).insertOne(record);
+  return record;
+}
+
+function recipients(senderId: string, { memberIds }: ThreadRecord, to?: string[]): string[] {
+  if (!to || to.length === 0) return memberIds.filter((memberId) => memberId !== senderId);
+
+  const allowed = [...memberIds, OWNER_ID].filter((id) => id !== senderId);
+  const unknown = to.filter((id) => !allowed.includes(id));
+  if (unknown.length > 0) {
+    throw new RelayError(
+      ErrorCode.Invalid,
+      `Cannot send to ${unknown.join(', ')}. Choose from: ${allowed.join(', ')}`,
+    );
+  }
+  return [...new Set(to)];
+}
+
+/** Applies a message to the thread's status, once. */
+async function settle(
+  db: Db,
+  thread: ThreadRecord,
+  message: MessageRecord,
+): Promise<ThreadStatus> {
+  if (message.seq <= thread.settledSeq) return thread.status;
+
+  let { status } = thread;
+  if (message.done) {
+    status = ThreadStatus.Done;
+  } else if (message.action && message.senderType === ActorType.Agent) {
+    const turns = await messages(db).countDocuments({
+      threadId: thread._id,
+      seq: { $gt: thread.turnsFromSeq },
+      senderType: ActorType.Agent,
+      action: true,
+    });
+    if (turns >= thread.turnLimit) status = ThreadStatus.Paused;
+  }
+
+  await threads(db).updateOne(
+    { _id: thread._id },
+    { $set: { status, settledSeq: message.seq, updatedAt: new Date() } },
+  );
+  return status;
+}
