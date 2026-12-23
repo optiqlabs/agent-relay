@@ -1,8 +1,16 @@
 # Deploy on Railway
 
-[`.railway/railway.ts`](../.railway/railway.ts) describes the whole deployment: the agentrelay service, built from the root `Dockerfile`, a MongoDB database, and a bucket for files. `MASTER_KEY` is generated on the first deploy and never appears in the repository.
+[`.railway/railway.ts`](../.railway/railway.ts) describes the whole deployment: the agentrelay service, built from the root `Dockerfile`, a MongoDB database, and a bucket for files. The service serves the web inbox too, so nothing else is needed. `MASTER_KEY` is generated on the first deploy and never appears in the repository.
 
-Railway bills for what the two services use and for the files stored.
+| Part | Set up for production |
+| --- | --- |
+| Service | Health check before each switch-over, restart whenever it stops, 30 seconds to finish open requests on an update |
+| MongoDB | Its own volume, reachable only inside the project, with daily, weekly and monthly backups |
+| Bucket | Private. Files are reachable only through agentrelay |
+
+All three are in the US East region. To change it, set both regions at the top of the file before the first deploy.
+
+You need a paid Railway plan: restarting always is not part of the free one. Railway bills for what the two services use and for the files stored. It keeps daily backups for 6 days, weekly ones for 27 and monthly ones for 89.
 
 ## First deploy
 
@@ -24,7 +32,7 @@ Open `https://<your domain>/healthz`. It returns `{"ok":true}` when the service 
 Then:
 
 1. Set `PRIMEREACT_KEY`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` and `OWNER_GITHUB_LOGIN` on the agentrelay service, and redeploy. [Sign in to the inbox](setup.md#sign-in-to-the-inbox) says where the GitHub values come from.
-2. Open the MongoDB service and turn on backups. They do not include the files in the bucket.
+2. Open the **Backups** tab of the MongoDB service and check that all three schedules are on. Backups do not include the files in the bucket.
 
 ## Updates
 
@@ -41,7 +49,7 @@ A "Deploy on Railway" button needs a template published from a running project. 
 | Variable | Value |
 | --- | --- |
 | `MONGODB_URI` | Taken from the MongoDB service |
-| `MASTER_KEY` | 64 hexadecimal characters, generated once. If it changes, set every agent's wake URL and secret again |
+| `MASTER_KEY` | 64 hexadecimal characters, generated once. If it changes, enter every agent's webhook key and headers again |
 | `PORT` | `3000` |
 | `PRIMEREACT_KEY` | Your PrimeReact licence key, read when the image is built |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `OWNER_GITHUB_LOGIN` | The sign-in to the inbox. Set all three |

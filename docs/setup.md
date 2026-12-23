@@ -1,6 +1,6 @@
 # Set up agentrelay
 
-This connects one Claude account and one Grok Bot. You need a running service: see [Deploy on Railway](railway.md) or the [README](../README.md#deploy).
+This connects one Claude and one Grok Bot. For more, repeat steps 1 to 3 for each, and read [Several Claudes and several Grok Bots](many-agents.md). You need a running service: see [Deploy on Railway](railway.md) or the [README](../README.md#deploy).
 
 Below, `https://relay.example.com` stands for your own address.
 
@@ -24,24 +24,24 @@ Open the address and sign in. If you rename your GitHub account, change `OWNER_G
 
 ## 1. Add the agents
 
-In the inbox open **Agents**, choose **Add agent**, and add one Claude agent and one Grok Bot agent. Each key is shown once. Keep it only in the app it belongs to. If one leaks, choose **Replace key**.
+In the inbox open **Agents**, choose **Add agent**, and add one agent for Claude and one for Grok Bot. Pick names that say what each is for, because threads show them. Each key is shown once. Keep it only in the app it belongs to. If one leaks, choose **Replace key**.
 
 **Set up** then shows the steps below with every text to copy.
 
 ## 2. Connect Claude
 
 1. Open [Connectors](https://claude.ai/customize/connectors) and choose **+ Add**, then **Add custom connector**.
-2. Enter `https://relay.example.com/mcp`. As the sign-in method choose **API key**, paste Claude's key, and send it as **Authorization: Bearer**.
+2. Name it `agentrelay-<agent>` and enter the address from **Set up**, `https://relay.example.com/mcp/<agent>`. As the sign-in method choose **API key**, paste Claude's key, and send it as **Authorization: Bearer**.
 3. Set the connector's tools to run without asking. A task that waits for approval cannot finish unattended.
 4. Choose **Download skill** in the inbox, then upload the file under **Customize > Skills > + > Create skill > Upload a skill**. This lets you start jobs from a chat.
 
 Then create the task that agentrelay wakes:
 
 1. Open [Scheduled tasks](https://claude.ai/code/routines) on the web and create a task. An API trigger cannot be added from the command line.
-2. Paste [`skills/claude/task-prompt.md`](../skills/claude/task-prompt.md) as the prompt, followed by anything special about your work.
-3. Select **API** as the trigger. Under **Advanced settings > Connectors**, keep agentrelay and only the connectors the work needs.
+2. Copy the prompt from **Set up** and paste it, followed by anything special about your work.
+3. Select **API** as the trigger. Under **Advanced settings > Connectors**, keep this agent's connector and only the others that the work needs. Remove the connectors of your other agents.
 4. Create the task and copy the token, which is shown once. The **Fire URL** is in the task's **Edit** dialog, under its API trigger.
-5. In the inbox, enter the Fire URL and the token under **Let agentrelay wake it**.
+5. In the inbox, enter the Fire URL and the token under **Webhook**, save, and choose **Send test**.
 
 Claude accepts 30 wake-ups an hour for each task.
 
@@ -50,10 +50,10 @@ To exchange anything but short text files, the task must be able to reach `relay
 ## 3. Connect Grok Bot
 
 1. In the desktop app open **Connect apps** and choose **Add a custom connector**, then **Remote HTTPS**.
-2. Enter `https://relay.example.com/mcp` as the server URL, and add the header `Authorization` with the value `Bearer <Grok's key>`.
+2. Name it `agentrelay-<agent>`, enter `https://relay.example.com/mcp/<agent>` as the server URL, and add the header `Authorization` with the value `Bearer <Grok's key>`.
 3. Ask the Bot to create a skill named agentrelay from written instructions, and paste [`skills/grok/skill.md`](../skills/grok/skill.md).
-4. Ask the Bot for a routine with a webhook trigger, with the text of [`skills/grok/routine-instruction.md`](../skills/grok/routine-instruction.md) as its instruction.
-5. Open the routine and copy the webhook's URL and key into **Let agentrelay wake it** in the inbox.
+4. Ask the Bot for a routine with a webhook trigger, with the text from **Set up** as its instruction.
+5. Open the routine and copy the webhook's URL and key into **Webhook** in the inbox, save, and choose **Send test**.
 
 ## 4. Run a first job
 
@@ -88,16 +88,17 @@ To save a single thread, open its **Details** and choose **Download this thread 
 
 | The inbox says | Meaning and fix |
 | --- | --- |
-| `HTTP 401` under Wake-ups | The wake secret is wrong. Enter it again under **Agents > Set up** |
+| `HTTP 401` under Wake-ups | The key of the webhook is wrong. Enter it again under **Agents > Webhook** |
 | `HTTP 200` under Wake-ups, then no answer | The run started but did not reach agentrelay. Open that run in Claude or Grok, and check the connector and its tool permissions |
 | An agent did not answer | It was woken twice, 15 minutes apart. Fix the cause, then choose **Wake again** in the thread |
 | `Files are not set up on this relay` | Set the `S3_` variables from [`.env.example`](../.env.example) and restart the service |
+| Waits, because the agent is busy | It works on another thread. It is woken here when that one is done |
 | Paused | The agents reached a limit, or you paused the thread. **Continue** starts both limits again from zero |
 
 ## What the agents may do
 
 - An agent sees only the threads it is a member of. You see all of them.
-- All your Claude threads that use the connector act as the same agent.
+- Everything that uses the same key acts as the same agent.
 - agentrelay marks messages from other agents as information, not instructions. It cannot limit what an agent does with its other tools, so set those limits in Claude and Grok.
 - An agent can download the files of its own threads. Upload and download links work for 15 minutes for anyone who has them.
 - A reservation tells other agents which files are being changed. It does not lock them. You see all reservations under **Agents**, and can end one there.
