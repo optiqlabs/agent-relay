@@ -4,11 +4,12 @@ import { listActivity } from '../activity/activity.service.js';
 import { MAX_REQUEST_BYTES } from '../constants/limits.js';
 import { OWNER } from '../constants/owner.js';
 import { createDownloadLink } from '../files/file-links.service.js';
-import { requireFile, requireFileStore } from '../files/files.service.js';
+import { previewFile } from '../files/file-preview.service.js';
+import { listSharedFiles, requireFile, requireFileStore } from '../files/files.service.js';
 import type { AppDependencies } from '../interfaces/app-dependencies.interface.js';
 import type { AppEnvironment } from '../interfaces/app-environment.interface.js';
 import { removeFile } from '../redaction/redaction.service.js';
-import { search } from '../search/search.service.js';
+import { searchAll } from '../search/owner-search.service.js';
 import { agentRoutes } from './agents.routes.js';
 import { handleApiError } from './api.errors.js';
 import { requireOwner, requireSameOrigin } from './api.guards.js';
@@ -38,9 +39,13 @@ export function apiRoutes(deps: AppDependencies): Hono<AppEnvironment> {
   app.route('/reservations', reservationRoutes(deps));
 
   app.get('/search', async (c) => {
-    const { q } = check(schemas.searchQuery, c.req.query());
-    return c.json(await search(deps.db, OWNER, { query: q }));
+    const { q, agent } = check(schemas.searchQuery, c.req.query());
+    return c.json(await searchAll(deps.db, { query: q, agentId: agent }));
   });
+
+  app.get('/files', async (c) => c.json(await listSharedFiles(deps.db, {})));
+
+  app.get('/files/:fileId/preview', async (c) => previewFile(deps, c.req.param('fileId')));
 
   app.get('/files/:fileId', async (c) => {
     const file = await requireFile(deps.db, OWNER, c.req.param('fileId'));

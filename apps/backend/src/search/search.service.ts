@@ -4,6 +4,8 @@ import { MAX_QUERY_LENGTH, SEARCH_SIZE } from '../constants/limits.js';
 import { messages, threads } from '../database/collections.js';
 import { ActorType } from '../enums/actor-type.enum.js';
 import type { Actor } from '../interfaces/actor.interface.js';
+import type { MessageRecord } from '../interfaces/message-record.interface.js';
+import { listTitles } from '../threads/thread-titles.js';
 import { snippetAround } from '../utils/snippet.util.js';
 import { requireText } from '../utils/validation.util.js';
 
@@ -25,13 +27,21 @@ export async function search(
     .limit(SEARCH_SIZE)
     .toArray();
 
-  const titles = await threads(db)
-    .find({ _id: { $in: found.map(({ threadId }) => threadId) } }, { projection: { title: 1 } })
-    .toArray();
+  return presentMessages(db, found, query);
+}
 
+export async function presentMessages(
+  db: Db,
+  found: MessageRecord[],
+  query: string,
+): Promise<SearchHit[]> {
+  const titles = await listTitles(
+    db,
+    found.map(({ threadId }) => threadId),
+  );
   return found.map(({ threadId, seq, senderId, body }) => ({
     threadId,
-    title: titles.find(({ _id }) => _id === threadId)?.title ?? '',
+    title: titles.get(threadId) ?? '',
     seq,
     from: senderId,
     snippet: snippetAround(body, query),

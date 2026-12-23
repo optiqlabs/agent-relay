@@ -1,6 +1,7 @@
 import { parseArgs } from 'node:util';
 import { AgentKind, DeliveryStatus, ErrorCode } from '@agentrelay/shared';
-import { createAgent, listAgents, revokeAgent, rotateKey, setWake } from '../agents/agents.service.js';
+import { createAgent, listAgents, revokeAgent, rotateKey } from '../agents/agents.service.js';
+import { setWake } from '../agents/agent-wake.service.js';
 import { OWNER_ID } from '../constants/owner.js';
 import { deliveries } from '../database/collections.js';
 import { ActorType } from '../enums/actor-type.enum.js';
@@ -86,8 +87,8 @@ async function revoke({ db }: CommandContext, args: string[]): Promise<string> {
 }
 
 async function showAgents({ db }: CommandContext): Promise<string> {
-  const lines = (await listAgents(db)).map(({ id, kind, revoked, canBeWoken }) => {
-    const state = revoked ? 'revoked' : canBeWoken ? 'can be woken' : 'no wake URL';
+  const lines = (await listAgents(db)).map(({ id, kind, revoked, wake }) => {
+    const state = revoked ? 'revoked' : wake ? 'can be woken' : 'no wake URL';
     return `${id}  ${kind}  ${state}`;
   });
   return lines.join('\n') || 'No agents yet.';

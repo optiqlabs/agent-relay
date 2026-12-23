@@ -1,0 +1,41 @@
+.search-results {
+  display: grid;
+  gap: 20px;
+  padding: 0 16px 24px;
+}
+
+.search-results__title {
+  padding-bottom: 6px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.search-results__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-black);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.search-results__item strong {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.search-results__item:hover strong {
+  color: var(--color-blue);
+}
+
+.search-results__text {
+  grid-column: 1 / -1;
+}
+
+.search-results mark {
+  background: var(--color-blue-wash);
+  color: var(--color-blue);
+}

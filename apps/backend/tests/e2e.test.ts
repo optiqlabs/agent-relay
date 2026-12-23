@@ -1,7 +1,7 @@
 import { AgentKind } from '@agentrelay/shared';
 import type { Client } from '@modelcontextprotocol/client';
 import { afterAll, beforeAll, expect, it } from 'vitest';
-import { setWake } from '../src/agents/agents.service.js';
+import { setWake } from '../src/agents/agent-wake.service.js';
 import { createApp } from '../src/app.js';
 import { createIndexes } from '../src/database/indexes.js';
 import { owner } from './helpers/actors.js';
@@ -64,13 +64,20 @@ it('two agents finish three rounds, driven only by their wake-ups, and read noth
 
   const config = testConfig();
   const app = createApp({ db, config, relay, fetch });
-  for (const [name, kind] of [['claude', AgentKind.Claude], ['grok', AgentKind.Grok]] as const) {
+  for (const [name, kind] of [
+    ['claude', AgentKind.Claude],
+    ['grok', AgentKind.Grok],
+  ] as const) {
     clients.set(name, await connectAgent(app, db, name, kind));
     await setWake(db, config.masterKey, name, { url: `https://${name}.test`, secret: 'secret' });
   }
 
   const claude = clients.get('claude') as Client;
-  const opened = await call(claude, 'open_thread', { title: 'Job', goal: 'Do it', members: ['grok'] });
+  const opened = await call(claude, 'open_thread', {
+    title: 'Job',
+    goal: 'Do it',
+    members: ['grok'],
+  });
   const threadId = opened.data.thread_id as string;
   await relay.post(owner, {
     threadId,
@@ -81,7 +88,7 @@ it('two agents finish three rounds, driven only by their wake-ups, and read noth
   });
 
   // Each run may start another one, so wait until no new run appears.
-  for (let finished = -1; finished !== runs.length; ) {
+  for (let finished = -1; finished !== runs.length;) {
     finished = runs.length;
     await Promise.all(runs);
     await relay.idle();

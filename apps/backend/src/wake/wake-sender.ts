@@ -1,14 +1,14 @@
-import { AgentKind } from '@agentrelay/shared';
+import { AgentKind, type WakeResult } from '@agentrelay/shared';
 import { WAKE_TIMEOUT_MS } from '../constants/wake.js';
 import type { WakeTarget } from '../interfaces/agent-record.interface.js';
 import type { WakeDependencies } from '../interfaces/wake-dependencies.interface.js';
-import type { WakePointer } from '../interfaces/wake-pointer.interface.js';
+import type { WakePointer, WakeTest } from '../interfaces/wake-pointer.interface.js';
 import type { WakeRequest } from '../interfaces/wake-request.interface.js';
 import { decrypt } from '../utils/crypto.util.js';
 import { claudeWakeRequest } from './claude-wake.adapter.js';
 import { grokWakeRequest } from './grok-wake.adapter.js';
 
-const ADAPTERS: Record<AgentKind, (pointer: WakePointer) => WakeRequest> = {
+const ADAPTERS: Record<AgentKind, (event: WakePointer | WakeTest) => WakeRequest> = {
   [AgentKind.Claude]: claudeWakeRequest,
   [AgentKind.Grok]: grokWakeRequest,
 };
@@ -17,16 +17,17 @@ const ADAPTERS: Record<AgentKind, (pointer: WakePointer) => WakeRequest> = {
 export async function sendWake(
   { masterKey, fetch }: WakeDependencies,
   kind: AgentKind,
-  { url, encryptedSecret }: WakeTarget,
-  pointer: WakePointer,
-): Promise<string> {
+  target: WakeTarget,
+  event: WakePointer | WakeTest,
+): Promise<WakeResult> {
+  const at = new Date();
   try {
-    const { headers, body } = ADAPTERS[kind](pointer);
-    const response = await fetch(url, {
+    const { headers, body } = ADAPTERS[kind](event);
+    const response = await fetch(target.url, {
       method: 'POST',
       headers: {
         ...headers,
-        Authorization: `Bearer ${decrypt(masterKey, encryptedSecret)}`,
+        ...secretHeaders(masterKey, target),
         'Content-Type': 'application/json',
       },
       body,
@@ -35,8 +36,22 @@ export async function sendWake(
       signal: AbortSignal.timeout(WAKE_TIMEOUT_MS),
     });
     await response.body?.cancel();
-    return `HTTP ${response.status}`;
+    return { ok: response.ok, text: `HTTP ${response.status}`, at };
   } catch (error) {
-    return error instanceof Error ? `Failed: ${error.name}` : 'Failed';
+    return { ok: false, text: error instanceof Error ? `Failed: ${error.name}` : 'Failed', at };
   }
+}
+
+function secretHeaders(
+  masterKey: Buffer,
+  { encryptedSecret, headers = [] }: WakeTarget,
+): Record<string, string> {
+  const extra = headers.map(({ name, encryptedValue }) => [
+    name,
+    decrypt(masterKey, encryptedValue),
+  ]);
+  return {
+    ...(encryptedSecret && { Authorization: `Bearer ${decrypt(masterKey, encryptedSecret)}` }),
+    ...(Object.fromEntries(extra) as Record<string, string>),
+  };
 }

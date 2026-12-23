@@ -3,6 +3,7 @@ import { Button } from '@primereact/ui/button';
 import { Textarea } from '@primereact/ui/textarea';
 import { useState, type SyntheticEvent, type ChangeEvent } from 'react';
 import { useAction } from '../hooks/use-action';
+import { useAgents } from '../hooks/use-agents';
 import type { BriefSectionProps } from '../interfaces/brief-section-props.interface';
 import { fetchBriefs, removeBrief, saveBrief } from '../services/threads.service';
 import { fullTime } from '../utils/time.util';
@@ -14,6 +15,7 @@ export function BriefSection({ threadId, brief, onChanged }: BriefSectionProps) 
   // Holds the version being edited, so that a newer one from an agent is not overwritten.
   const [draft, setDraft] = useState<Brief>();
   const [history, setHistory] = useState<Serialized<BriefVersion[]>>();
+  const { nameOf } = useAgents();
   const { busy, error, run } = useAction();
 
   function onSubmit(event: SyntheticEvent) {
@@ -81,8 +83,7 @@ export function BriefSection({ threadId, brief, onChanged }: BriefSectionProps) 
               <li key={version} className="details__entry">
                 <details>
                   <summary>
-                    Version {version} by {author === 'owner' ? 'you' : author},{' '}
-                    {fullTime(createdAt)}
+                    Version {version} by {nameOf(author)}, {fullTime(createdAt)}
                   </summary>
                   <p className="pre">{text}</p>
                   <RemoveButton

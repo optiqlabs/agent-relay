@@ -1,7 +1,7 @@
 import { Bolt } from '@primeicons/react/bolt';
+import { File } from '@primeicons/react/file';
 import { History } from '@primeicons/react/history';
 import { Inbox } from '@primeicons/react/inbox';
-import { Search } from '@primeicons/react/search';
 import { Button } from '@primereact/ui/button';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import logo from '../assets/logo/agentrelay-logo-black.svg';
@@ -13,7 +13,7 @@ import './app-layout.css';
 
 const LINKS = [
   { to: '/', label: 'Inbox', Icon: Inbox },
-  { to: '/search', label: 'Search', Icon: Search },
+  { to: '/files', label: 'Files', Icon: File },
   { to: '/agents', label: 'Agents', Icon: Bolt },
   { to: '/activity', label: 'Activity', Icon: History },
 ];

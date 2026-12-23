@@ -1,12 +1,13 @@
 import { useEffect } from 'react';
 import { Navigate, Route, Routes } from 'react-router';
+import { AgentsProvider } from './components/agents-provider';
 import { AppLayout } from './components/app-layout';
 import { ErrorNotice } from './components/error-notice';
 import { usePolled } from './hooks/use-polled';
 import { ActivityPage } from './pages/activity-page';
 import { AgentsPage } from './pages/agents-page';
+import { FilesPage } from './pages/files-page';
 import { InboxPage } from './pages/inbox-page';
-import { SearchPage } from './pages/search-page';
 import { SignInPage } from './pages/sign-in-page';
 import { SIGNED_OUT_EVENT } from './services/http.client';
 import { fetchSession } from './services/session.service';
@@ -31,11 +32,17 @@ export function App() {
 
   return (
     <Routes>
-      <Route element={<AppLayout login={session.login} onSignedOut={() => void reload()} />}>
+      <Route
+        element={
+          <AgentsProvider>
+            <AppLayout login={session.login} onSignedOut={() => void reload()} />
+          </AgentsProvider>
+        }
+      >
         <Route index element={<InboxPage />} />
         <Route path="threads/:threadId" element={<InboxPage />} />
         <Route path="agents" element={<AgentsPage />} />
-        <Route path="search" element={<SearchPage />} />
+        <Route path="files" element={<FilesPage />} />
         <Route path="activity" element={<ActivityPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

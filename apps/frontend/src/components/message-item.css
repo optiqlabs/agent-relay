@@ -30,3 +30,7 @@
   flex-wrap: wrap;
   gap: 4px 20px;
 }
+
+.message[data-target='true'] {
+  box-shadow: -16px 0 0 -12px var(--color-blue);
+}

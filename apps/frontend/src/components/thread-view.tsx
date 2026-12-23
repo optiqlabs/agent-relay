@@ -1,14 +1,21 @@
 import { DeliveryStatus, ThreadStatus } from '@agentrelay/shared';
 import { ArrowLeft } from '@primeicons/react/arrow-left';
+import { Paperclip } from '@primeicons/react/paperclip';
 import { Button } from '@primereact/ui/button';
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
+import { HOLD_LABELS } from '../constants/hold-reasons';
+import { ThreadPanel } from '../enums/thread-panel.enum';
 import { useAction } from '../hooks/use-action';
+import { useAgents } from '../hooks/use-agents';
+import { useTargetMessage } from '../hooks/use-target-message';
 import { useThread } from '../hooks/use-thread';
 import { continueThread, pauseThread } from '../services/threads.service';
 import { joinNames } from '../utils/list.util';
 import { shortTime } from '../utils/time.util';
+import { AppDrawer } from './app-drawer';
 import { ErrorNotice } from './error-notice';
+import { FilesSection } from './files-section';
 import { MessageComposer } from './message-composer';
 import { MessageItem } from './message-item';
 import { StatusTag } from './status-tag';
@@ -19,19 +26,27 @@ const NEAR_END_PX = 500;
 
 export function ThreadView({ threadId }: { threadId: string }) {
   const { detail, messages, hasMore, error, reload, refresh, loadOlder } = useThread(threadId);
-  const [showDetails, setShowDetails] = useState(false);
+  const [panel, setPanel] = useState<ThreadPanel>();
   const { busy, error: actionError, run } = useAction();
   const end = useRef<HTMLDivElement>(null);
   const hasScrolled = useRef(false);
   const lastSeq = messages.at(-1)?.seq;
+  const target = useTargetMessage(messages, hasMore, loadOlder);
+  const { nameOf } = useAgents();
+  const { search } = useLocation();
 
   useEffect(() => {
     if (!end.current || lastSeq === undefined) return;
+    // A link to one message goes there instead of to the end.
+    if (target !== undefined && !hasScrolled.current) {
+      hasScrolled.current = true;
+      return;
+    }
     // A new message does not pull the owner away from an older one.
     const isNear = end.current.getBoundingClientRect().top < window.innerHeight + NEAR_END_PX;
     if (!hasScrolled.current || isNear) end.current.scrollIntoView({ block: 'end' });
     hasScrolled.current = true;
-  }, [lastSeq]);
+  }, [lastSeq, target]);
 
   if (!detail) {
     return (
@@ -41,7 +56,8 @@ export function ThreadView({ threadId }: { threadId: string }) {
     );
   }
 
-  const { title, status, claim, members, wakeUps } = detail;
+  const { title, status, claims, holds, members, wakeUps, files } = detail;
+  const sent = files.filter(({ seq }) => seq !== undefined);
   const isOpen = status === ThreadStatus.Open;
   const silent = wakeUps.filter((wake) => wake.status === DeliveryStatus.Flagged);
 
@@ -53,21 +69,27 @@ export function ThreadView({ threadId }: { threadId: string }) {
   return (
     <section className="thread" aria-label={title}>
       <header className="thread__header">
-        <Link className="thread__back" to="/" aria-label="Back to all threads">
+        <Link className="thread__back" to={{ pathname: '/', search }} aria-label="Back to the list">
           <ArrowLeft aria-hidden="true" />
         </Link>
         <div className="thread__heading">
           <h1 className="thread__title">{title}</h1>
           <p className="thread__state">
             <StatusTag status={status} />
-            {claim && (
-              <span>
-                {claim.agentId} is working, until {shortTime(claim.until)} at the latest
+            {claims.map(({ agentId, until }) => (
+              <span key={agentId}>
+                {nameOf(agentId)} is working, until {shortTime(until)} at the latest
               </span>
-            )}
+            ))}
+            {holds.map(({ agentId, reason }) => (
+              <span key={agentId}>
+                {nameOf(agentId)} {HOLD_LABELS[reason]}
+              </span>
+            ))}
             {isOpen && silent.length > 0 && (
               <strong>
-                {joinNames([...new Set(silent.map(({ agentId }) => agentId))])} did not answer
+                {joinNames([...new Set(silent.map(({ agentId }) => nameOf(agentId)))])} did not
+                answer
               </strong>
             )}
           </p>
@@ -90,7 +112,11 @@ export function ThreadView({ threadId }: { threadId: string }) {
           >
             {isOpen ? 'Pause' : 'Continue'}
           </Button>
-          <Button size="small" variant="outlined" onClick={() => setShowDetails(true)}>
+          <Button size="small" variant="outlined" onClick={() => setPanel(ThreadPanel.Files)}>
+            <Paperclip aria-hidden="true" />
+            Files{sent.length > 0 && ` (${sent.length})`}
+          </Button>
+          <Button size="small" variant="outlined" onClick={() => setPanel(ThreadPanel.Details)}>
             Details
           </Button>
         </div>
@@ -111,6 +137,7 @@ export function ThreadView({ threadId }: { threadId: string }) {
               threadId={threadId}
               message={message}
               members={members}
+              isTarget={message.seq === target}
               canDecide={status !== ThreadStatus.Done}
               onDecided={reload}
               onRemoved={refresh}
@@ -128,18 +155,23 @@ export function ThreadView({ threadId }: { threadId: string }) {
         <MessageComposer
           threadId={threadId}
           members={members.map(({ id }) => id)}
-          files={detail.files.filter(({ from, seq }) => from === 'owner' && seq === undefined)}
+          files={files.filter(({ from, seq }) => from === 'owner' && seq === undefined)}
           paused={status === ThreadStatus.Paused}
           onChanged={reload}
         />
       )}
-      {showDetails && (
-        <ThreadDetails
-          detail={detail}
-          onChanged={reload}
-          onRemoved={refresh}
-          onClose={() => setShowDetails(false)}
-        />
+      {panel === ThreadPanel.Details && (
+        <ThreadDetails detail={detail} onChanged={reload} onClose={() => setPanel(undefined)} />
+      )}
+      {panel === ThreadPanel.Files && (
+        <AppDrawer title="Files in this thread" onClose={() => setPanel(undefined)}>
+          {files.length === 0 && (
+            <p className="quiet">
+              No files yet. Choose Add files under your message, or ask an agent to send one.
+            </p>
+          )}
+          <FilesSection files={files} onChanged={refresh} />
+        </AppDrawer>
       )}
     </section>
   );

@@ -5,11 +5,6 @@ export interface ThreadLock {
   until: Date;
 }
 
-export interface ThreadClaim {
-  agentId: string;
-  until: Date;
-}
-
 export interface ThreadRecord {
   _id: string;
   title: string;
@@ -24,7 +19,8 @@ export interface ThreadRecord {
   tokensFrom: number;
   /** The last message whose effect on the status has been applied. */
   settledSeq: number;
-  claim?: ThreadClaim;
+  /** Until when each agent works on it, by agent ID. */
+  claims?: Record<string, Date>;
   lock?: ThreadLock;
   createdAt: Date;
   updatedAt: Date;

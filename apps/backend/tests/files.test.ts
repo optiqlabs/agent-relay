@@ -1,4 +1,9 @@
-import { AgentKind, type ThreadDetail } from '@agentrelay/shared';
+import {
+  AgentKind,
+  type SearchResults,
+  type SharedFile,
+  type ThreadDetail,
+} from '@agentrelay/shared';
 import type { Client } from '@modelcontextprotocol/client';
 import type { Hono } from 'hono';
 import type { Db } from 'mongodb';
@@ -190,6 +195,34 @@ describe('files of the owner', () => {
     expect(store.contents.has(waiting?.id ?? '')).toBe(false);
     expect((await app.request(redirect.headers.get('location') ?? '')).status).toBe(404);
   });
+});
+
+it('shows a file in the page without letting it run', async () => {
+  const add = async (name: string, content: string) => {
+    const file = { thread_id, name, summary: 'A ferret', content };
+    return String((await call(claude, 'put_file', file)).data.file_id);
+  };
+  const page = await add('page.html', '<script>alert(1)</script>');
+  const other = await add('data.bin', 'x');
+  await post(claude);
+
+  const shown = await owner('GET', `/api/files/${page}/preview`);
+  expect(await shown.text()).toBe('<script>alert(1)</script>');
+  expect(Object.fromEntries(shown.headers)).toMatchObject({
+    'content-type': 'text/plain; charset=utf-8',
+    'content-security-policy': expect.stringContaining("default-src 'none'") as string,
+    'x-content-type-options': 'nosniff',
+    'x-frame-options': 'SAMEORIGIN',
+  });
+  expect((await owner('GET', `/api/files/${other}/preview`)).status).toBe(400);
+  expect((await app.request(`/api/files/${page}/preview`)).status).toBe(401);
+
+  const all = (await (await owner('GET', '/api/files')).json()) as SharedFile[];
+  expect(all.slice(0, 2).map(({ name, title }) => [name, title])).toEqual(
+    expect.arrayContaining([['page.html', 'Files']]),
+  );
+  const found = (await (await owner('GET', '/api/search?q=ferret')).json()) as SearchResults;
+  expect(found.files).toHaveLength(2);
 });
 
 it('says so when no bucket is set up', async () => {

@@ -9,9 +9,9 @@ export async function recordActivity(db: Db, event: ActivityEvent, target: strin
   await activity(db).insertOne({ _id: newId('act'), event, target, at: new Date() });
 }
 
-export async function listActivity(db: Db, before = new Date()): Promise<Activity[]> {
+export async function listActivity(db: Db, before?: Date): Promise<Activity[]> {
   const found = await activity(db)
-    .find({ at: { $lt: before } })
+    .find(before ? { at: { $lt: before } } : {})
     .sort({ at: -1 })
     .limit(ACTIVITY_PAGE_SIZE)
     .toArray();

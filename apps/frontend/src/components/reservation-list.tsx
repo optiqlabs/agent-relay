@@ -1,5 +1,6 @@
 import { Button } from '@primereact/ui/button';
 import { useAction } from '../hooks/use-action';
+import { useAgents } from '../hooks/use-agents';
 import { usePolled } from '../hooks/use-polled';
 import { endReservation, fetchReservations } from '../services/reservations.service';
 import { fullTime } from '../utils/time.util';
@@ -11,6 +12,7 @@ const REFRESH_MS = 30_000;
 /** The files that agents say they are changing now. */
 export function ReservationList() {
   const { data: reservations, error, reload } = usePolled(fetchReservations, REFRESH_MS);
+  const { nameOf } = useAgents();
   const { busy, error: actionError, run } = useAction();
 
   const end = (id: string) =>
@@ -36,14 +38,14 @@ export function ReservationList() {
             <div>
               <strong>{path === '.' ? 'Everything' : path}</strong> in {project}
               <p className="quiet">
-                {agentId}, until {fullTime(until)}
+                {nameOf(agentId)}, until {fullTime(until)}
               </p>
             </div>
             <Button
               size="small"
               variant="outlined"
               disabled={busy}
-              aria-label={`End the reservation of ${path} by ${agentId}`}
+              aria-label={`End the reservation of ${path} by ${nameOf(agentId)}`}
               onClick={() => void end(id)}
             >
               End

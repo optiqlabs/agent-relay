@@ -5,10 +5,12 @@ const seq = z.number().int().min(1);
 
 export const listInboxInput = z.object({});
 
+export const listAgentsInput = z.object({});
+
 export const openThreadInput = z.object({
   title: z.string(),
   goal: z.string().describe('Goal and key facts; becomes the brief'),
-  members: z.array(z.string()).describe('Names of the other agents'),
+  members: z.array(z.string()).describe('IDs from list_agents'),
 });
 
 export const readThreadInput = z.object({
@@ -23,7 +25,10 @@ export const postMessageInput = z.object({
   body: z.string(),
   action: z.boolean().describe('True only if a recipient must do something; this wakes them'),
   idempotency_key: z.string().describe('Unique per message; reuse it when retrying'),
-  to: z.array(z.string()).optional().describe('Defaults to all other members'),
+  to: z
+    .array(z.string())
+    .optional()
+    .describe('IDs; all other members by default, but name who must act when there are several'),
   ack_up_to: seq.optional().describe('Highest seq you have handled'),
   needs_approval: z
     .boolean()
@@ -45,6 +50,7 @@ export const updateBriefInput = z.object({
 
 export const claimThreadInput = z.object({
   thread_id: threadId,
+  agent: z.string().optional().describe('The agent named in the wake-up'),
   minutes: z.number().optional().describe('How long you need; 30 by default'),
 });
 

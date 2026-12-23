@@ -73,3 +73,10 @@
   gap: 6px;
   color: var(--color-black);
 }
+
+.thread-item__members {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  font-size: 0.8125rem;
+}

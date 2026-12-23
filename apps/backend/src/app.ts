@@ -3,6 +3,7 @@ import { Hono } from 'hono';
 import { secureHeaders } from 'hono/secure-headers';
 import { apiRoutes } from './api/api.routes.js';
 import { authRoutes } from './auth/auth.routes.js';
+import { previewHeaders } from './files/file-preview.headers.js';
 import { fileRoutes } from './files/files.routes.js';
 import { registerFrontend } from './frontend/frontend.routes.js';
 import { registerMcp } from './mcp/mcp.routes.js';
@@ -12,6 +13,8 @@ export function createApp(deps: AppDependencies): Hono {
   const { db, config } = deps;
   const app = new Hono();
 
+  // Outside the general headers, because those would replace the stricter ones.
+  app.use('/api/files/:fileId/preview', previewHeaders);
   app.use(
     secureHeaders({
       contentSecurityPolicy: {

@@ -1,13 +1,16 @@
 import { ThreadStatus, type InboxThread, type Serialized } from '@agentrelay/shared';
 import { ExclamationTriangle } from '@primeicons/react/exclamation-triangle';
 import { NavLink } from 'react-router';
+import { useAgents } from '../hooks/use-agents';
 import { joinNames } from '../utils/list.util';
 import { shortTime } from '../utils/time.util';
+import { AgentLogo } from './agent-logo';
 import { StatusTag } from './status-tag';
 import './thread-list-item.css';
 
 export function ThreadListItem({ thread }: { thread: Serialized<InboxThread> }) {
   const { threadId, title, status, unread, updatedAt, lastMessage, members } = thread;
+  const { agents = [], nameOf } = useAgents();
   const { approvals, silent, waitingFor } = thread;
 
   return (
@@ -23,10 +26,20 @@ export function ThreadListItem({ thread }: { thread: Serialized<InboxThread> }) 
             {shortTime(updatedAt)}
           </time>
         </span>
+        <span className="thread-item__members">
+          {agents
+            .filter(({ id }) => members.includes(id))
+            .map(({ id, kind, name }) => (
+              <span key={id} className="agent-name">
+                <AgentLogo kind={kind} />
+                {name}
+              </span>
+            ))}
+        </span>
         <span className="thread-item__snippet">
           {lastMessage
-            ? `${lastMessage.from === 'owner' ? 'You' : lastMessage.from}: ${lastMessage.snippet}`
-            : joinNames(members)}
+            ? `${lastMessage.from === 'owner' ? 'You' : nameOf(lastMessage.from)}: ${lastMessage.snippet}`
+            : joinNames(members.map(nameOf))}
         </span>
         <span className="thread-item__state">
           {status !== ThreadStatus.Open && <StatusTag status={status} />}
@@ -34,10 +47,10 @@ export function ThreadListItem({ thread }: { thread: Serialized<InboxThread> }) 
           {silent.length > 0 && (
             <strong className="thread-item__alert">
               <ExclamationTriangle aria-hidden="true" />
-              {joinNames(silent)} did not answer
+              {joinNames(silent.map(nameOf))} did not answer
             </strong>
           )}
-          {waitingFor.length > 0 && <span>Waiting for {joinNames(waitingFor)}</span>}
+          {waitingFor.length > 0 && <span>Waiting for {joinNames(waitingFor.map(nameOf))}</span>}
           {unread > 0 && <span className="thread-item__count">{unread} new</span>}
         </span>
       </NavLink>

@@ -1,4 +1,4 @@
-import type { FileInfo } from '@agentrelay/shared';
+import type { FileInfo, Serialized, SharedFile } from '@agentrelay/shared';
 import { ApiError } from '../errors/api.error';
 import { request } from './http.client';
 
@@ -23,4 +23,16 @@ export async function uploadFile(threadId: string, file: File): Promise<FileInfo
 export const removeFile = (fileId: string) =>
   request('DELETE', `/files/${encodeURIComponent(fileId)}`);
 
+export const fetchFiles = () => request<Serialized<SharedFile[]>>('GET', '/files');
+
 export const downloadAddress = (fileId: string) => `/api/files/${encodeURIComponent(fileId)}`;
+
+export const previewAddress = (fileId: string) => `${downloadAddress(fileId)}/preview`;
+
+export async function fetchText(fileId: string): Promise<string> {
+  const response = await fetch(previewAddress(fileId)).catch(() => null);
+  if (!response?.ok) {
+    throw new ApiError(response?.status ?? 0, 'The file could not be loaded. Try again.');
+  }
+  return response.text();
+}

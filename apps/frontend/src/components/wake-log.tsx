@@ -1,4 +1,5 @@
 import { DeliveryStatus, type Serialized, type WakeUp } from '@agentrelay/shared';
+import { useAgents } from '../hooks/use-agents';
 import { fullTime } from '../utils/time.util';
 
 const LABELS: Record<DeliveryStatus, string> = {
@@ -9,6 +10,7 @@ const LABELS: Record<DeliveryStatus, string> = {
 
 /** When each agent was woken, and what its app answered. */
 export function WakeLog({ wakeUps }: { wakeUps: Serialized<WakeUp[]> }) {
+  const { nameOf } = useAgents();
   return (
     <section className="details__section">
       <h2 className="details__title">Wake-ups</h2>
@@ -17,7 +19,7 @@ export function WakeLog({ wakeUps }: { wakeUps: Serialized<WakeUp[]> }) {
         {wakeUps.map(({ id, agentId, seq, status, attempts, lastAttemptAt, lastResult }) => (
           <li key={id} className="details__entry">
             <strong>
-              {agentId} for message {seq}: {LABELS[status]}
+              {nameOf(agentId)} for message {seq}: {LABELS[status]}
             </strong>
             <p className="quiet">
               {fullTime(lastAttemptAt)}, {attempts === 1 ? 'sent once' : `sent ${attempts} times`},{' '}

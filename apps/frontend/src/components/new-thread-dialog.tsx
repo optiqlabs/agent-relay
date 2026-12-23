@@ -12,12 +12,12 @@ import { Field } from './field';
 import { NameChecks } from './name-checks';
 
 export function NewThreadDialog({ agents, onClose }: NewThreadDialogProps) {
-  const names = agents.filter(({ revoked }) => !revoked).map(({ id }) => id);
+  const ids = agents.filter(({ revoked }) => !revoked).map(({ id }) => id);
   const [title, setTitle] = useState('');
   const [goal, setGoal] = useState('');
-  const [members, setMembers] = useState(names);
+  const [members, setMembers] = useState(ids);
   const [body, setBody] = useState('');
-  const [first, setFirst] = useState(names.slice(0, 1));
+  const [first, setFirst] = useState(ids.slice(0, 1));
   const { busy, error, run } = useAction();
   const navigate = useNavigate();
   // Kept when sending the first message fails, so that trying again does not open a second thread.
@@ -25,7 +25,7 @@ export function NewThreadDialog({ agents, onClose }: NewThreadDialogProps) {
 
   async function submit() {
     opened.current ??= (await openThread({ title, goal, members })).threadId;
-    const to = first.filter((name) => members.includes(name));
+    const to = first.filter((id) => members.includes(id));
     await sendMessage(opened.current, {
       body,
       to,
@@ -41,7 +41,7 @@ export function NewThreadDialog({ agents, onClose }: NewThreadDialogProps) {
     void run(submit);
   }
 
-  if (names.length === 0) {
+  if (ids.length === 0) {
     return (
       <AppDialog title="New thread" onClose={onClose}>
         <p>
@@ -80,7 +80,7 @@ export function NewThreadDialog({ agents, onClose }: NewThreadDialogProps) {
             }
           />
         </Field>
-        <NameChecks legend="Members" names={names} selected={members} onChange={setMembers} />
+        <NameChecks legend="Members" agentIds={ids} selected={members} onChange={setMembers} />
         <Field id="thread-body" label="First message">
           <Textarea
             id="thread-body"
@@ -95,8 +95,8 @@ export function NewThreadDialog({ agents, onClose }: NewThreadDialogProps) {
         </Field>
         <NameChecks
           legend="Who starts"
-          names={members}
-          selected={first.filter((name) => members.includes(name))}
+          agentIds={members}
+          selected={first.filter((id) => members.includes(id))}
           onChange={setFirst}
         />
         <ErrorNotice message={error} />
@@ -104,7 +104,7 @@ export function NewThreadDialog({ agents, onClose }: NewThreadDialogProps) {
           <Button type="button" variant="text" onClick={onClose}>
             Cancel
           </Button>
-          <Button type="submit" disabled={busy || !first.some((name) => members.includes(name))}>
+          <Button type="submit" disabled={busy || !first.some((id) => members.includes(id))}>
             Start thread
           </Button>
         </div>

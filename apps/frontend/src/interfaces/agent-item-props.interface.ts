@@ -2,7 +2,7 @@ import type { Agent, Serialized } from '@agentrelay/shared';
 
 export interface AgentItemProps {
   agent: Serialized<Agent>;
-  /** Opens the setup steps, with the key when it was just made. */
-  onSetup: (key?: string) => void;
+  /** The key right after it was made with the agent. Opens the setup steps. */
+  newKey?: string | undefined;
   onChanged: () => Promise<void>;
 }

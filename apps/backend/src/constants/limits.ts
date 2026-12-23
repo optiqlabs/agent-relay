@@ -8,7 +8,9 @@ export const READ_BUDGET = 12_000;
 export const READ_PAGE_SIZE = 50;
 export const INBOX_SIZE = 50;
 export const SEARCH_SIZE = 20;
-/** Three rounds between two agents. */
+export const SEARCH_TIMEOUT_MS = 3_000;
+export const DEFAULT_ROUNDS = 3;
+/** Three rounds between two agents. A larger thread gets more. */
 export const DEFAULT_TURN_LIMIT = 6;
 export const DEFAULT_TOKEN_LIMIT = 100_000;
 export const MAX_TURN_LIMIT = 100;

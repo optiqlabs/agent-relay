@@ -6,7 +6,7 @@ import { useAction } from '../hooks/use-action';
 import type { AttachmentsProps } from '../interfaces/attachments-props.interface';
 import { removeFile, uploadFile } from '../services/files.service';
 import { ErrorNotice } from './error-notice';
-import { FileLink } from './file-link';
+import { FileCard } from './file-card';
 import './attachments.css';
 
 /** The files that go out with the next message. */
@@ -36,21 +36,22 @@ export function Attachments({ threadId, files, onChanged }: AttachmentsProps) {
   return (
     <div className="attachments">
       {files.length > 0 && (
-        <ul aria-label="Files to send">
+        <ul className="file-cards" aria-label="Files to send">
           {files.map((file) => (
-            <li key={file.id} className="attachments__file">
-              <FileLink file={file} />
-              <Button
-                type="button"
-                size="small"
-                variant="text"
-                iconOnly
-                aria-label={`Remove ${file.name}`}
-                disabled={busy}
-                onClick={() => void remove(file.id)}
-              >
-                <Times />
-              </Button>
+            <li key={file.id}>
+              <FileCard file={file}>
+                <Button
+                  type="button"
+                  size="small"
+                  variant="text"
+                  iconOnly
+                  aria-label={`Remove ${file.name}`}
+                  disabled={busy}
+                  onClick={() => void remove(file.id)}
+                >
+                  <Times />
+                </Button>
+              </FileCard>
             </li>
           ))}
         </ul>

@@ -3,7 +3,6 @@ import type {
   InboxFilter,
   InboxPage,
   MessagePage,
-  SearchHit,
   Serialized,
   ThreadDetail,
   ThreadLimits,
@@ -69,6 +68,3 @@ export const saveBrief = (threadId: string, expectedVersion: number, text: strin
 
 export const fetchBriefs = (threadId: string) =>
   request<Serialized<BriefVersion[]>>('GET', `${path(threadId)}/briefs`);
-
-export const searchMessages = (query: string) =>
-  request<SearchHit[]>('GET', `/search?q=${encodeURIComponent(query)}`);

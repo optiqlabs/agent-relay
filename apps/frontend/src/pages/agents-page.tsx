@@ -1,34 +1,23 @@
-import type { Agent, AgentKey, Serialized } from '@agentrelay/shared';
+import type { AgentKey } from '@agentrelay/shared';
 import { Plus } from '@primeicons/react/plus';
 import { Button } from '@primereact/ui/button';
 import { useState } from 'react';
 import { AddAgentDialog } from '../components/add-agent-dialog';
 import { AgentItem } from '../components/agent-item';
-import { AgentSetup } from '../components/agent-setup';
 import { ErrorNotice } from '../components/error-notice';
 import { ReservationList } from '../components/reservation-list';
 import { useAgents } from '../hooks/use-agents';
 import './agents-page.css';
 
 export function AgentsPage() {
-  const { data: agents, error, reload } = useAgents();
+  const { agents, error, reload } = useAgents();
   const [adding, setAdding] = useState(false);
-  const [setup, setSetup] = useState<{
-    agent: Serialized<Agent>;
-    agentKey?: string;
-  }>();
+  const [added, setAdded] = useState<AgentKey>();
 
-  async function onAdded({ agentId, key }: AgentKey, kind: Agent['kind']) {
+  async function onAdded(agent: AgentKey) {
+    // First the key, because the new agent opens its setup as soon as it is in the list.
+    setAdded(agent);
     setAdding(false);
-    const createdAt = new Date().toISOString();
-    const agent = {
-      id: agentId,
-      kind,
-      canBeWoken: false,
-      revoked: false,
-      createdAt,
-    };
-    setSetup({ agent, agentKey: key });
     await reload();
   }
 
@@ -48,19 +37,13 @@ export function AgentsPage() {
           <AgentItem
             key={agent.id}
             agent={agent}
-            onSetup={(key) => setSetup({ agent, ...(key && { agentKey: key }) })}
+            newKey={agent.id === added?.agentId ? added.key : undefined}
             onChanged={reload}
           />
         ))}
       </ul>
       <ReservationList />
-      {adding && (
-        <AddAgentDialog
-          onAdded={(key, kind) => void onAdded(key, kind)}
-          onClose={() => setAdding(false)}
-        />
-      )}
-      {setup && <AgentSetup {...setup} onChanged={reload} onClose={() => setSetup(undefined)} />}
+      {adding && <AddAgentDialog onAdded={onAdded} onClose={() => setAdding(false)} />}
     </main>
   );
 }

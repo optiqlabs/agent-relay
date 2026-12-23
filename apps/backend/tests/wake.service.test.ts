@@ -1,14 +1,18 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { setWake } from '../src/agents/agents.service.js';
+import { listReachable } from '../src/agents/agent-directory.service.js';
+import { setWake } from '../src/agents/agent-wake.service.js';
+import { updateAgent } from '../src/agents/agents.service.js';
 import { claimThread } from '../src/claims/claims.service.js';
 import { deliveries } from '../src/database/collections.js';
 import type { Actor } from '../src/interfaces/actor.interface.js';
 import type { NewMessage } from '../src/interfaces/new-message.interface.js';
 import { RelayService } from '../src/relay/relay.service.js';
 import { readThread } from '../src/threads/thread-reader.service.js';
+import { describeThread } from '../src/threads/thread-detail.service.js';
+import { openThread } from '../src/threads/threads.service.js';
 import { sweep } from '../src/wake/wake-sweeper.js';
 import { newId } from '../src/utils/id.util.js';
-import { claude, grok, owner } from './helpers/actors.js';
+import { claude, grok, outsider, owner } from './helpers/actors.js';
 import { newThread, relayDatabase } from './helpers/relay-fixture.js';
 import type { TestDatabase } from './helpers/test-database.js';
 import { wakeDependencies } from './helpers/test-relay.js';
@@ -16,6 +20,7 @@ import { wakeDependencies } from './helpers/test-relay.js';
 const MINUTE = 60_000;
 const CLAUDE_URL = 'https://claude.test/fire';
 const GROK_URL = 'https://grok.test/hook';
+const OTHER_URL = 'https://other.test/hook';
 
 const fetchMock = vi.fn<typeof fetch>();
 let database: TestDatabase;
@@ -26,8 +31,15 @@ beforeAll(async () => {
   database = await relayDatabase();
   const deps = wakeDependencies(database.db, fetchMock);
   relay = new RelayService(deps);
-  await setWake(database.db, deps.masterKey, 'claude', { url: CLAUDE_URL, secret: 'claude-secret' });
+  await setWake(database.db, deps.masterKey, 'claude', {
+    url: CLAUDE_URL,
+    secret: 'claude-secret',
+  });
   await setWake(database.db, deps.masterKey, 'grok', { url: GROK_URL, secret: 'grok-secret' });
+  await setWake(database.db, deps.masterKey, 'outsider', {
+    url: OTHER_URL,
+    secret: 'other-secret',
+  });
 });
 beforeEach(async () => {
   await Promise.all(
@@ -55,7 +67,10 @@ const sweepAfter = (minutes: number) =>
   sweep(wakeDependencies(database.db, fetchMock), new Date(Date.now() + minutes * MINUTE));
 
 const urls = () => fetchMock.mock.calls.map(([url]) => url);
-const flagged = () => deliveries(database.db).countDocuments({ threadId, status: 'flagged' as never });
+const lastPointer = () =>
+  JSON.parse(fetchMock.mock.lastCall?.[1]?.body as string) as { thread_id: string };
+const flagged = () =>
+  deliveries(database.db).countDocuments({ threadId, status: 'flagged' as never });
 
 describe('waking after a post', () => {
   it('sends Grok only the pointer, with its secret as a Bearer key', async () => {
@@ -65,6 +80,7 @@ describe('waking after a post', () => {
     expect(init?.headers).toMatchObject({ Authorization: 'Bearer grok-secret' });
     expect(init?.redirect).toBe('manual');
     expect(JSON.parse(init?.body as string)).toEqual({
+      agent: 'grok',
       event_id: expect.stringMatching(/^evt_/) as string,
       thread_id: threadId,
       seq: 1,
@@ -119,14 +135,11 @@ describe('waking after a post', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it('wakes an agent again after another agent’s claim turned it away', async () => {
+  it('lets agents that were asked together work at the same time', async () => {
     await post(owner);
-    await relay.claim(claude, { threadId });
-    await expect(relay.claim(grok, { threadId })).rejects.toMatchObject({ code: 'claimed' });
-    await relay.idle();
+    await claimThread(database.db, claude, { threadId });
+    await expect(claimThread(database.db, grok, { threadId })).resolves.toHaveProperty('until');
     expect(fetchMock).toHaveBeenCalledTimes(2);
-    await readAndAck(claude, 1);
-    expect(urls().slice(2)).toEqual([GROK_URL]);
   });
 
   it('sends nothing while paused, and the pending wake when the owner continues', async () => {
@@ -191,5 +204,89 @@ describe('sweep', () => {
     await sweepAfter(16);
     await sweepAfter(32);
     expect(await flagged()).toBe(1);
+  });
+});
+
+describe('several agents and several threads', () => {
+  async function openThreadWith(members: string[]) {
+    const thread = { title: 'Job', goal: 'Do it', members };
+    return (await openThread(database.db, claude, thread)).threadId;
+  }
+
+  it('wakes the asker once, when all agents have answered', async () => {
+    threadId = await openThreadWith(['grok', 'outsider']);
+    await post(claude, { to: ['grok', 'outsider'] });
+    expect(urls().sort()).toEqual([GROK_URL, OTHER_URL]);
+    fetchMock.mockClear();
+
+    await readThread(database.db, grok, { threadId });
+    await post(grok, { to: ['claude'], ackUpTo: 1 });
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect((await describeThread(database.db, threadId)).holds).toEqual([
+      { agentId: 'claude', reason: 'answers' },
+    ]);
+    await readThread(database.db, outsider, { threadId });
+    await post(outsider, { to: ['claude'], ackUpTo: 1 });
+    expect(urls()).toEqual([CLAUDE_URL]);
+  });
+
+  it('does not wait for an agent that stays silent', async () => {
+    threadId = await openThreadWith(['grok', 'outsider']);
+    await post(claude, { to: ['grok', 'outsider'] });
+    await readThread(database.db, grok, { threadId });
+    await post(grok, { to: ['claude'], ackUpTo: 1 });
+    await sweepAfter(16);
+    await sweepAfter(32);
+    fetchMock.mockClear();
+    await sweepAfter(33);
+    expect(urls()).toEqual([CLAUDE_URL]);
+  });
+
+  it('holds a second job until the first one is handled', async () => {
+    await post(claude);
+    const first = threadId;
+    threadId = await openThreadWith(['grok']);
+    await post(claude);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    const [hold] = (await describeThread(database.db, threadId)).holds;
+    expect(hold).toEqual({ agentId: 'grok', reason: 'busy' });
+
+    threadId = first;
+    await readAndAck(grok, 1);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(lastPointer().thread_id).not.toBe(first);
+  });
+
+  it('wakes for two jobs at once when the owner allows it', async () => {
+    const profile = { name: 'grok', about: '', groups: ['general'] };
+    await updateAgent(database.db, 'grok', { ...profile, maxJobs: 2 });
+    await post(claude);
+    threadId = await openThreadWith(['grok']);
+    await post(claude);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    await updateAgent(database.db, 'grok', { ...profile, maxJobs: 1 });
+  });
+
+  it('asks an agent to name who must act among several', async () => {
+    threadId = await openThreadWith(['grok', 'outsider']);
+    await expect(post(claude)).rejects.toMatchObject({ code: 'invalid' });
+    await expect(post(claude, { action: false })).resolves.toMatchObject({ seq: 1 });
+  });
+
+  it('refuses a claim made with the connector of another agent', async () => {
+    await expect(
+      claimThread(database.db, claude, { threadId, agentId: 'grok' }),
+    ).rejects.toMatchObject({ code: 'forbidden' });
+  });
+
+  it('lets agents start threads only within their groups', async () => {
+    const profile = { name: 'outsider', about: '', maxJobs: 1 };
+    await updateAgent(database.db, 'outsider', { ...profile, groups: ['shop'] });
+    await expect(openThreadWith(['outsider'])).rejects.toMatchObject({ code: 'invalid' });
+    expect((await listReachable(database.db, claude)).map(({ _id }) => _id)).toEqual(['grok']);
+    const mixed = { title: 'Mixed', goal: 'By the owner', members: ['claude', 'outsider'] };
+    await expect(openThread(database.db, owner, mixed)).resolves.toHaveProperty('threadId');
+    await updateAgent(database.db, 'outsider', { ...profile, groups: ['general'] });
   });
 });

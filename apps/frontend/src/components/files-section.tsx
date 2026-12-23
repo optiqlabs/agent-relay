@@ -1,36 +1,44 @@
+import type { Serialized, ThreadFile } from '@agentrelay/shared';
 import type { FilesSectionProps } from '../interfaces/files-section-props.interface';
 import { removeFile } from '../services/files.service';
 import { fullTime } from '../utils/time.util';
-import { FileLink } from './file-link';
+import { useAgents } from '../hooks/use-agents';
+import { FileCard } from './file-card';
 import { RemoveButton } from './remove-button';
 
-export function FilesSection({ files, onChanged }: FilesSectionProps) {
+/** Files with who sent them, each with a way to delete it. */
+export function FilesSection<T extends Serialized<ThreadFile>>({
+  files,
+  noteOf,
+  onChanged,
+}: FilesSectionProps<T>) {
+  const { nameOf } = useAgents();
   return (
-    <section className="details__section">
-      <h2 className="details__title">Files</h2>
-      {files.length === 0 && <p className="quiet">No files in this thread.</p>}
-      <ul>
-        {files.map((file) => (
-          <li key={file.id} className="details__entry">
-            <div className="details__row">
-              <FileLink file={file} />
-              <RemoveButton
-                label={`Remove ${file.name}`}
-                title={`Remove ${file.name}`}
-                text="The file is deleted for good, for you and the agents."
-                onRemove={async () => {
-                  await removeFile(file.id);
-                  await onChanged();
-                }}
-              />
-            </div>
-            <p className="quiet">
-              From {file.from === 'owner' ? 'you' : file.from}, {fullTime(file.createdAt)}
-              {file.seq === undefined && ', not sent yet'}
-            </p>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <ul className="file-cards">
+      {files.map((file) => (
+        <li key={file.id}>
+          <FileCard
+            file={file}
+            note={
+              <>
+                from {nameOf(file.from)}, {fullTime(file.createdAt)}
+                {file.seq === undefined && ', not sent yet'}
+                {noteOf?.(file)}
+              </>
+            }
+          >
+            <RemoveButton
+              label={`Remove ${file.name}`}
+              title={`Remove ${file.name}`}
+              text="The file is deleted for good, for you and the agents."
+              onRemove={async () => {
+                await removeFile(file.id);
+                await onChanged();
+              }}
+            />
+          </FileCard>
+        </li>
+      ))}
+    </ul>
   );
 }

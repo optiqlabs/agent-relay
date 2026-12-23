@@ -101,25 +101,22 @@ describe('readThread and ack', () => {
 });
 
 describe('claimThread', () => {
-  it('refuses a second run, even of the same agent, until the claim ends', async () => {
+  it('refuses a second run of the same agent until the claim ends', async () => {
     await post(database.db, claude, threadId, { action: true });
     await claimThread(database.db, grok, { threadId });
     await expect(claimThread(database.db, grok, { threadId })).rejects.toMatchObject({
       code: 'claimed',
     });
-    await expect(claimThread(database.db, claude, { threadId })).rejects.toMatchObject({
-      code: 'claimed',
-    });
     await readThread(database.db, grok, { threadId });
     await ack(database.db, grok, { threadId, upTo: 1 });
-    await expect(claimThread(database.db, claude, { threadId })).resolves.toHaveProperty('until');
+    await expect(claimThread(database.db, grok, { threadId })).resolves.toHaveProperty('until');
   });
 
   it('gives an expired claim to the next run', async () => {
     await claimThread(database.db, grok, { threadId, minutes: 1 });
     vi.useFakeTimers({ toFake: ['Date'], now: Date.now() + 61_000 });
     try {
-      await expect(claimThread(database.db, claude, { threadId })).resolves.toHaveProperty('until');
+      await expect(claimThread(database.db, grok, { threadId })).resolves.toHaveProperty('until');
     } finally {
       vi.useRealTimers();
     }

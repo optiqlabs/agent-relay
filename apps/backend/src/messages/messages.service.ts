@@ -82,7 +82,7 @@ async function store(
     seq: (await lastSeq(db, thread._id)) + 1,
     senderType: actor.type,
     senderId: actorId(actor),
-    to: message.needsApproval ? [OWNER_ID] : recipients(actorId(actor), thread, message.to),
+    to: message.needsApproval ? [OWNER_ID] : recipients(actor, thread, message),
     body: message.body,
     action: message.action,
     done: message.done ?? false,
@@ -94,8 +94,23 @@ async function store(
   return record;
 }
 
-function recipients(senderId: string, { memberIds }: ThreadRecord, to?: string[]): string[] {
-  if (!to || to.length === 0) return memberIds.filter((memberId) => memberId !== senderId);
+function recipients(
+  actor: Actor,
+  { memberIds }: ThreadRecord,
+  { to, action }: NewMessage,
+): string[] {
+  const senderId = actorId(actor);
+  if (!to || to.length === 0) {
+    const others = memberIds.filter((memberId) => memberId !== senderId);
+    if (action && actor.type === ActorType.Agent && others.length > 1) {
+      // Otherwise every answer would wake the whole thread.
+      throw new RelayError(
+        ErrorCode.Invalid,
+        `Name in "to" who must act. Choose from: ${others.join(', ')}`,
+      );
+    }
+    return others;
+  }
 
   const allowed = [...memberIds, OWNER_ID].filter((id) => id !== senderId);
   const unknown = to.filter((id) => !allowed.includes(id));

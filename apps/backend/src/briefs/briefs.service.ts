@@ -1,5 +1,6 @@
 import { ErrorCode, type Brief, type BriefVersion } from '@agentrelay/shared';
 import type { Db } from 'mongodb';
+import { hasLiveClaim } from '../claims/claims.service.js';
 import { BRIEF_HISTORY_SIZE, MAX_BRIEF_LENGTH } from '../constants/limits.js';
 import { briefs, threads } from '../database/collections.js';
 import { ActorType } from '../enums/actor-type.enum.js';
@@ -65,9 +66,9 @@ export async function updateBrief(
   return { version };
 }
 
-function requireTurn(actor: Actor, { claim }: ThreadRecord): void {
+function requireTurn(actor: Actor, thread: ThreadRecord): void {
   if (actor.type === ActorType.Owner) return;
-  if (claim?.agentId !== actor.id || claim.until <= new Date()) {
+  if (!hasLiveClaim(thread, actor.id, new Date())) {
     throw new RelayError(ErrorCode.Forbidden, 'Claim the thread before you update its brief');
   }
 }

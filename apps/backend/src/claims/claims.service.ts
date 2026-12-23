@@ -1,4 +1,4 @@
-import { ErrorCode, ThreadStatus } from '@agentrelay/shared';
+import { ErrorCode, ThreadStatus, type ThreadClaim } from '@agentrelay/shared';
 import type { Db } from 'mongodb';
 import { DEFAULT_CLAIM_MINUTES, MAX_CLAIM_MINUTES } from '../constants/limits.js';
 import { threads } from '../database/collections.js';
@@ -10,14 +10,20 @@ import { requireThread } from '../threads/thread-access.js';
 import { actorId } from '../utils/actor.util.js';
 
 /**
- * Takes the thread for one run of one agent. A live claim refuses everyone, including another
- * run of the same agent, because both runs sign in with the same key.
+ * Takes the thread for one run of an agent, and refuses its other runs, which sign in with the
+ * same key. Other agents have claims of their own, so agents asked together work together.
  */
 export async function claimThread(
   db: Db,
   actor: AgentActor,
-  { threadId, minutes = DEFAULT_CLAIM_MINUTES }: ClaimRequest,
+  { threadId, agentId = actor.id, minutes = DEFAULT_CLAIM_MINUTES }: ClaimRequest,
 ): Promise<{ until: Date }> {
+  if (agentId !== actor.id) {
+    throw new RelayError(
+      ErrorCode.Forbidden,
+      `This connector belongs to ${actor.id}. Use the connector of ${agentId}.`,
+    );
+  }
   const thread = await requireThread(db, actor, threadId);
   if (thread.status !== ThreadStatus.Open) {
     throw new RelayError(ErrorCode.Invalid, `This thread is ${thread.status}`);
@@ -32,23 +38,35 @@ export async function claimThread(
     {
       _id: threadId,
       status: ThreadStatus.Open,
-      $or: [{ claim: { $exists: false } }, { 'claim.until': { $lte: now } }],
+      $or: [{ [claimOf(actor.id)]: { $exists: false } }, { [claimOf(actor.id)]: { $lte: now } }],
     },
-    { $set: { claim: { agentId: actor.id, until } } },
+    { $set: { [claimOf(actor.id)]: until } },
   );
   if (result.modifiedCount === 0) {
-    throw new RelayError(ErrorCode.Claimed, 'Another run is working on this thread. Stop here.');
+    throw new RelayError(
+      ErrorCode.Claimed,
+      'Another run of yours is working on this thread. Stop here.',
+    );
   }
   return { until };
 }
 
-export function hasLiveClaim({ claim }: ThreadRecord, now: Date): boolean {
-  return claim !== undefined && claim.until > now;
+export function hasLiveClaim({ claims }: ThreadRecord, agentId: string, now: Date): boolean {
+  const until = claims?.[agentId];
+  return until !== undefined && until > now;
+}
+
+export function listLiveClaims({ claims = {} }: ThreadRecord, now: Date): ThreadClaim[] {
+  return Object.entries(claims)
+    .filter(([, until]) => until > now)
+    .map(([agentId, until]) => ({ agentId, until }));
+}
+
+/** The field with an agent's claim. An agent ID has no dots, so it is safe in a path. */
+export function claimOf(agentId: string): `claims.${string}` {
+  return `claims.${agentId}`;
 }
 
 export async function releaseClaim(db: Db, actor: Actor, threadId: string): Promise<void> {
-  await threads(db).updateOne(
-    { _id: threadId, 'claim.agentId': actorId(actor) },
-    { $unset: { claim: '' } },
-  );
+  await threads(db).updateOne({ _id: threadId }, { $unset: { [claimOf(actorId(actor))]: '' } });
 }

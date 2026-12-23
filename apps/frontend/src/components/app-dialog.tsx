@@ -5,13 +5,13 @@ import { Dialog } from '@primereact/ui/dialog';
 import type { AppDialogProps } from '../interfaces/app-dialog-props.interface';
 
 /** An open dialog. Render it only while it should be visible, so its form starts empty. */
-export function AppDialog({ title, onClose, children }: AppDialogProps) {
+export function AppDialog({ title, wide = false, onClose, children }: AppDialogProps) {
   return (
     <Dialog.Root open modal onOpenChange={({ value }: UseDialogChangeEvent) => !value && onClose()}>
       <Dialog.Portal>
         <Dialog.Backdrop />
         <Dialog.Positioner>
-          <Dialog.Popup style={{ width: 'min(36rem, calc(100vw - 24px))' }}>
+          <Dialog.Popup style={{ width: `min(${wide ? 60 : 36}rem, calc(100vw - 24px))` }}>
             <Dialog.Header>
               <Dialog.Title>{title}</Dialog.Title>
               <Dialog.HeaderActions>

@@ -5,6 +5,7 @@ import { Link } from 'react-router';
 import { ArchivePanel } from '../components/archive-panel';
 import { ErrorNotice } from '../components/error-notice';
 import { useAction } from '../hooks/use-action';
+import { useAgents } from '../hooks/use-agents';
 import { usePolled } from '../hooks/use-polled';
 import { fetchActivity } from '../services/activity.service';
 import { fullTime } from '../utils/time.util';
@@ -17,9 +18,12 @@ const LABELS: Record<ActivityEvent, string> = {
   [ActivityEvent.SignInRefused]: 'Sign-in refused',
   [ActivityEvent.SignedOut]: 'Signed out',
   [ActivityEvent.AgentAdded]: 'Agent added',
+  [ActivityEvent.AgentChanged]: 'Agent changed',
   [ActivityEvent.KeyRotated]: 'Key replaced',
   [ActivityEvent.AgentRevoked]: 'Agent revoked',
-  [ActivityEvent.WakeChanged]: 'Wake address changed',
+  [ActivityEvent.WakeChanged]: 'Webhook changed',
+  [ActivityEvent.WakeRemoved]: 'Webhook removed',
+  [ActivityEvent.WakeTested]: 'Webhook tested',
   [ActivityEvent.ThreadPaused]: 'Thread paused',
   [ActivityEvent.ThreadContinued]: 'Thread continued',
   [ActivityEvent.LimitsChanged]: 'Limits changed',
@@ -37,6 +41,7 @@ export function ActivityPage() {
   const { data: newest, error, reload } = usePolled(loadNewest);
   const [older, setOlder] = useState<Serialized<Activity[]>>([]);
   const [lastPage, setLastPage] = useState<number>();
+  const { nameOf } = useAgents();
   const more = useAction();
   const entries = [...(newest ?? []), ...older];
   const hasMore = (lastPage ?? newest?.length ?? 0) === PAGE_SIZE;
@@ -63,7 +68,7 @@ export function ActivityPage() {
               {target.startsWith('thr_') ? (
                 <Link to={`/threads/${target}`}>open the thread</Link>
               ) : (
-                target
+                nameOf(target)
               )}
             </span>
             <time className="quiet" dateTime={at}>

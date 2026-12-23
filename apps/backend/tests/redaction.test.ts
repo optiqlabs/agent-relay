@@ -1,4 +1,4 @@
-import type { Activity, BriefVersion, MessagePage, SearchHit } from '@agentrelay/shared';
+import type { Activity, BriefVersion, MessagePage, SearchResults } from '@agentrelay/shared';
 import type { Hono } from 'hono';
 import type { Db } from 'mongodb';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -52,7 +52,9 @@ describe('removing a secret', () => {
     expect(messages).toMatchObject([
       { seq: 1, from: 'claude', body: 'Removed by the owner.', redacted: true },
     ]);
-    expect(await json<SearchHit[]>('/api/search?q=hunter2pass')).toEqual([]);
+    expect(await json<SearchResults>('/api/search?q=hunter2pass')).toMatchObject({
+      messages: [],
+    });
     const read = await readThread(db, grok, { threadId });
     expect(read.messages[0]?.body).toBe('Removed by the owner.');
     const [entry] = await json<Activity[]>('/api/activity');

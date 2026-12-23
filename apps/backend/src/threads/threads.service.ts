@@ -1,10 +1,18 @@
 import { ActivityEvent, ErrorCode, ThreadStatus, type ThreadSummary } from '@agentrelay/shared';
 import type { Db } from 'mongodb';
 import { recordActivity } from '../activity/activity.service.js';
+import { requireReachable } from '../agents/agent-directory.service.js';
 import { saveFirstBrief } from '../briefs/briefs.service.js';
-import { DEFAULT_TOKEN_LIMIT, DEFAULT_TURN_LIMIT, INBOX_SIZE, MAX_BRIEF_LENGTH, MAX_TITLE_LENGTH } from '../constants/limits.js';
+import {
+  DEFAULT_ROUNDS,
+  DEFAULT_TOKEN_LIMIT,
+  DEFAULT_TURN_LIMIT,
+  INBOX_SIZE,
+  MAX_BRIEF_LENGTH,
+  MAX_TITLE_LENGTH,
+} from '../constants/limits.js';
 import { findCursor } from '../cursors/cursors.service.js';
-import { agents, messages, threads } from '../database/collections.js';
+import { messages, threads } from '../database/collections.js';
 import { ActorType } from '../enums/actor-type.enum.js';
 import { RelayError } from '../errors/relay.error.js';
 import type { Actor } from '../interfaces/actor.interface.js';
@@ -26,7 +34,11 @@ export async function openThread(
 
   const own = actor.type === ActorType.Agent ? [actor.id] : [];
   const memberIds = [...new Set([...own, ...members])];
-  await requireActiveAgents(db, memberIds);
+  await requireReachable(
+    db,
+    actor,
+    memberIds.filter((id) => !own.includes(id)),
+  );
   if (memberIds.length === own.length) {
     throw new RelayError(ErrorCode.Invalid, 'Name at least one other agent as a member');
   }
@@ -40,7 +52,10 @@ export async function openThread(
     title,
     memberIds,
     status: ThreadStatus.Open,
-    limits: { turns: DEFAULT_TURN_LIMIT, tokens: DEFAULT_TOKEN_LIMIT },
+    limits: {
+      turns: Math.max(DEFAULT_TURN_LIMIT, memberIds.length * DEFAULT_ROUNDS),
+      tokens: DEFAULT_TOKEN_LIMIT,
+    },
     turnsFromSeq: 0,
     tokensServed: 0,
     tokensFrom: 0,
@@ -54,11 +69,7 @@ export async function openThread(
 /** Threads the actor can see, most recent first. */
 export async function listInbox(db: Db, actor: Actor): Promise<ThreadSummary[]> {
   const filter = actor.type === ActorType.Agent ? { memberIds: actor.id } : {};
-  const found = await threads(db)
-    .find(filter)
-    .sort({ updatedAt: -1 })
-    .limit(INBOX_SIZE)
-    .toArray();
+  const found = await threads(db).find(filter).sort({ updatedAt: -1 }).limit(INBOX_SIZE).toArray();
   return Promise.all(found.map((thread) => summariseThread(db, actorId(actor), thread)));
 }
 
@@ -111,20 +122,6 @@ async function withExistingThread(
   });
 }
 
-async function requireActiveAgents(db: Db, names: string[]): Promise<void> {
-  const active = await agents(db)
-    .find({ revokedAt: { $exists: false } }, { projection: { _id: 1 } })
-    .toArray();
-  const known = active.map((agent) => agent._id);
-  const unknown = names.filter((name) => !known.includes(name));
-  if (unknown.length > 0) {
-    throw new RelayError(
-      ErrorCode.Invalid,
-      `Unknown agent: ${unknown.join(', ')}. Known agents: ${known.join(', ')}`,
-    );
-  }
-}
-
 export async function summariseThread(
   db: Db,
   readerId: string,
@@ -137,7 +134,11 @@ export async function summariseThread(
       seq: { $gt: cursor.readSeq },
       senderId: { $ne: readerId },
     }),
-    messages(db).countDocuments({ threadId: thread._id, seq: { $gt: cursor.ackSeq }, to: readerId }),
+    messages(db).countDocuments({
+      threadId: thread._id,
+      seq: { $gt: cursor.ackSeq },
+      to: readerId,
+    }),
   ]);
   return { threadId: thread._id, title: thread.title, status: thread.status, unread, unacked };
 }

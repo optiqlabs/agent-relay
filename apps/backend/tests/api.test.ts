@@ -1,10 +1,11 @@
-import type { InboxPage, MessagePage, ThreadDetail } from '@agentrelay/shared';
+import type { InboxPage, MessagePage, SearchResults, ThreadDetail } from '@agentrelay/shared';
 import type { Hono } from 'hono';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { setWake } from '../src/agents/agents.service.js';
+import { setWake } from '../src/agents/agent-wake.service.js';
 import { createApp } from '../src/app.js';
 import { RelayService } from '../src/relay/relay.service.js';
 import { readThread } from '../src/threads/thread-reader.service.js';
+import { agents } from '../src/database/collections.js';
 import { sweep } from '../src/wake/wake-sweeper.js';
 import { claude, grok } from './helpers/actors.js';
 import { newThread, post, relayDatabase } from './helpers/relay-fixture.js';
@@ -28,6 +29,8 @@ beforeAll(async () => {
   app = createApp({ db, config: testConfig({ github }), relay, fetch: fetchMock });
   await setWake(db, deps.masterKey, 'claude', { url: 'https://claude.test', secret: 's' });
   await setWake(db, deps.masterKey, 'grok', { url: 'https://grok.test', secret: 's' });
+  // The threads of these tests must not wait for each other.
+  await agents(db).updateMany({}, { $set: { maxJobs: 20 } });
   send = await signInOwner(app, db);
 });
 beforeEach(async () => {
@@ -165,7 +168,10 @@ describe('inbox filters', () => {
     await relay.idle();
     expect(await inboxIds('filter=waiting')).toContain(threadId);
     for (const minutes of [16, 32]) {
-      await sweep(wakeDependencies(database.db, fetchMock), new Date(Date.now() + minutes * 60_000));
+      await sweep(
+        wakeDependencies(database.db, fetchMock),
+        new Date(Date.now() + minutes * 60_000),
+      );
     }
     expect(await inboxIds('filter=waiting')).not.toContain(threadId);
     const { threads } = await get<InboxPage>('/api/threads?filter=flagged');
@@ -234,15 +240,21 @@ describe('agents, search and activity', () => {
     const target = { url: 'https://helper.test', secret: 'hidden-secret' };
     expect((await send('PUT', '/api/agents/helper/wake', target)).status).toBe(204);
     expect((await send('POST', '/api/agents/helper/key')).status).toBe(201);
-    expect(JSON.stringify(await get('/api/agents'))).not.toMatch(/hidden-secret|keyHash|helper\.test/);
+    expect((await send('POST', '/api/agents/helper/wake/test')).status).toBe(200);
+    expect(fetchMock.mock.lastCall?.[0]).toBe('https://helper.test');
+    const renamed = { name: 'Helper Bot', about: 'Checks facts', groups: ['general'], maxJobs: 1 };
+    expect((await send('PUT', '/api/agents/helper', renamed)).status).toBe(204);
+    expect(JSON.stringify(await get('/api/agents'))).not.toMatch(/hidden-secret|keyHash/);
     expect((await send('DELETE', '/api/agents/helper')).status).toBe(204);
     expect(await get('/api/agents')).toContainEqual(
-      expect.objectContaining({ id: 'helper', revoked: true, canBeWoken: false }),
+      expect.objectContaining({ id: 'helper', name: 'Helper Bot', revoked: true }),
     );
 
     const log = await get<{ event: string; target: string }[]>('/api/activity');
     expect(log.filter(({ target: name }) => name === 'helper').map(({ event }) => event)).toEqual([
       'agent_revoked',
+      'agent_changed',
+      'wake_tested',
       'key_rotated',
       'wake_changed',
       'agent_added',
@@ -251,8 +263,19 @@ describe('agents, search and activity', () => {
 
   it('finds a message with its thread title', async () => {
     await post(database.db, claude, threadId, { body: 'The rhubarb plan' });
-    expect(await get('/api/search?q=rhubarb')).toMatchObject([
-      { threadId, title: 'Launch page', from: 'claude', seq: 1 },
-    ]);
+    const hit = { threadId, title: 'Launch page', from: 'claude', seq: 1 };
+    for (const query of ['rhubarb', 'rhub', 'plan+rhubarb', 'rhubarb&agent=grok']) {
+      expect(await get(`/api/search?q=${query}`)).toMatchObject({ messages: [hit] });
+    }
+    for (const query of ['rhubarb+missing', 'ubarb', 'rhubarb&agent=nobody', '%22%2B%28']) {
+      expect(await get(`/api/search?q=${query}`)).toMatchObject({ messages: [] });
+    }
+  });
+
+  it('finds a thread by its title or its brief', async () => {
+    for (const query of ['laun+pa', 'write']) {
+      const { threads } = await get<SearchResults>(`/api/search?q=${query}`);
+      expect(threads).toContainEqual(expect.objectContaining({ threadId, title: 'Launch page' }));
+    }
   });
 });

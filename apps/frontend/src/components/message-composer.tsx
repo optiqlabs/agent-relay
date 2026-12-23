@@ -48,7 +48,7 @@ export function MessageComposer({
       <Attachments threadId={threadId} files={files} onChanged={onChanged} />
       <ErrorNotice message={error} />
       <div className="composer__options">
-        <NameChecks legend="To" names={members} selected={to} onChange={setTo} />
+        <NameChecks legend="To" agentIds={members} selected={to} onChange={setTo} />
         <CheckField label="Wake them to act on it" checked={action} onChange={setAction} />
         <Button type="submit" disabled={busy || !body.trim() || to.length === 0}>
           Send

@@ -1,6 +1,6 @@
-import type { AgentKind, AgentKey } from '@agentrelay/shared';
+import type { AgentKey } from '@agentrelay/shared';
 
 export interface AddAgentDialogProps {
-  onAdded: (key: AgentKey, kind: AgentKind) => void;
+  onAdded: (key: AgentKey) => Promise<void>;
   onClose: () => void;
 }

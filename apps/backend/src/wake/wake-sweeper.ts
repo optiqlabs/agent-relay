@@ -14,11 +14,16 @@ import { attemptDelivery, closeDeliveries, wakeThread } from './wake.service.js'
 /** Sends wakes that a restart or an expired claim left behind, then follows up on silent agents. */
 export async function sweep(deps: WakeDependencies, now = new Date()): Promise<void> {
   const { db } = deps;
-  const recent = await threads(db).distinct('_id', {
-    status: ThreadStatus.Open,
-    updatedAt: { $gt: new Date(now.getTime() - SWEEP_WINDOW_MS) },
-  });
-  await each(recent, (threadId) => wakeThread(deps, threadId, now));
+  // Oldest first, so that a busy agent takes its waiting threads in turn.
+  const recent = await threads(db)
+    .find({
+      status: ThreadStatus.Open,
+      updatedAt: { $gt: new Date(now.getTime() - SWEEP_WINDOW_MS) },
+    })
+    .sort({ updatedAt: 1 })
+    .project<{ _id: string }>({ _id: 1 })
+    .toArray();
+  await each(recent, ({ _id }) => wakeThread(deps, _id, now));
 
   const overdue = await deliveries(db)
     .find({
@@ -59,7 +64,7 @@ async function followUp(
     await closeDeliveries(db, { _id: delivery._id });
     return;
   }
-  if (hasLiveClaim(thread, now)) return;
+  if (hasLiveClaim(thread, delivery.agentId, now)) return;
 
   if (delivery.attempts < MAX_WAKE_ATTEMPTS) {
     await attemptDelivery(deps, delivery, now);

@@ -1,5 +1,7 @@
 import type { ThreadStatus } from '../enums/thread-status.enum.js';
 import type { Brief } from './brief.interface.js';
+import type { Hold } from './hold.interface.js';
+import type { ThreadClaim } from './thread-claim.interface.js';
 import type { ThreadFile } from './thread-file.interface.js';
 import type { ThreadLimits } from './thread-limits.interface.js';
 import type { ThreadMember } from './thread-member.interface.js';
@@ -15,8 +17,10 @@ export interface ThreadDetail {
   limits: ThreadLimits;
   /** Used since the thread was opened or last continued. */
   used: ThreadLimits;
-  /** The agent working on the thread now. */
-  claim?: { agentId: string; until: Date };
+  /** The agents working on the thread now. */
+  claims: ThreadClaim[];
+  /** Agents with work here that are not woken yet, and why. */
+  holds: Hold[];
   /** Newest first. */
   files: ThreadFile[];
   wakeUps: WakeUp[];

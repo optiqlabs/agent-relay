@@ -1,11 +1,18 @@
 import { createHash } from 'node:crypto';
-import { ErrorCode, ThreadStatus, type FileInfo, type ThreadFile } from '@agentrelay/shared';
-import type { Db } from 'mongodb';
+import {
+  ErrorCode,
+  ThreadStatus,
+  type FileInfo,
+  type SharedFile,
+  type ThreadFile,
+} from '@agentrelay/shared';
+import type { Db, Filter } from 'mongodb';
 import {
   FILE_LIST_SIZE,
   MAX_FILE_BYTES,
   MAX_FILE_NAME_LENGTH,
   MAX_FILE_SUMMARY_LENGTH,
+  SEARCH_TIMEOUT_MS,
 } from '../constants/limits.js';
 import { files } from '../database/collections.js';
 import { RelayError } from '../errors/relay.error.js';
@@ -15,6 +22,7 @@ import type { FileRecord } from '../interfaces/file-record.interface.js';
 import type { FileStore } from '../interfaces/file-store.interface.js';
 import type { MessageRecord } from '../interfaces/message-record.interface.js';
 import type { NewFile } from '../interfaces/new-file.interface.js';
+import { listTitles } from '../threads/thread-titles.js';
 import { requireThread } from '../threads/thread-access.js';
 import { newId } from '../utils/id.util.js';
 import { printable } from '../utils/terminal.util.js';
@@ -106,12 +114,29 @@ export async function listThreadFiles(db: Db, threadId: string): Promise<ThreadF
     .sort({ createdAt: -1 })
     .limit(FILE_LIST_SIZE)
     .toArray();
+  return found.map(toThreadFile);
+}
+
+/** Files of all threads, newest first, for the owner. */
+export async function listSharedFiles(
+  db: Db,
+  filter: Filter<FileRecord>,
+  limit = FILE_LIST_SIZE,
+): Promise<SharedFile[]> {
+  const found = await files(db)
+    .find({ ...filter, seq: { $exists: true } })
+    .sort({ createdAt: -1 })
+    .limit(limit)
+    .maxTimeMS(SEARCH_TIMEOUT_MS)
+    .toArray();
+  const titles = await listTitles(
+    db,
+    found.map(({ threadId }) => threadId),
+  );
   return found.map((record) => ({
-    ...toFileInfo(record),
-    from: record.senderId,
-    sha256: record.sha256,
-    ...(record.seq !== undefined && { seq: record.seq }),
-    createdAt: record.createdAt,
+    ...toThreadFile(record),
+    threadId: record.threadId,
+    title: titles.get(record.threadId) ?? '',
   }));
 }
 
@@ -121,6 +146,16 @@ export async function requireFile(db: Db, actor: Actor, fileId: string): Promise
   if (!file) throw new RelayError(ErrorCode.NotFound, 'There is no file with this ID');
   await requireThread(db, actor, file.threadId);
   return file;
+}
+
+function toThreadFile(record: FileRecord): ThreadFile {
+  return {
+    ...toFileInfo(record),
+    from: record.senderId,
+    sha256: record.sha256,
+    ...(record.seq !== undefined && { seq: record.seq }),
+    createdAt: record.createdAt,
+  };
 }
 
 function toFileInfo({ _id, name, size, summary }: FileRecord): FileInfo {

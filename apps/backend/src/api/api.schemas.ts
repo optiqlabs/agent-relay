@@ -14,7 +14,7 @@ export const historyQuery = z.object({ before: seq.optional() });
 
 export const activityQuery = z.object({ before: date.optional() });
 
-export const searchQuery = z.object({ q: z.string() });
+export const searchQuery = z.object({ q: z.string(), agent: z.string().optional() });
 
 export const messageParams = z.object({ threadId: z.string(), seq });
 
@@ -43,6 +43,25 @@ export const limitsBody = z.object({ turns: z.number(), tokens: z.number() });
 
 export const decisionBody = z.object({ approved: z.boolean(), note: z.string().optional() });
 
-export const newAgentBody = z.object({ name: z.string(), kind: z.enum(AgentKind) });
+const agentProfile = {
+  name: z.string(),
+  about: z.string(),
+  groups: z.array(z.string()),
+  maxJobs: z.number(),
+};
 
-export const wakeBody = z.object({ url: z.string(), secret: z.string() });
+export const newAgentBody = z.object({
+  kind: z.enum(AgentKind),
+  name: z.string(),
+  about: agentProfile.about.optional(),
+  groups: agentProfile.groups.optional(),
+  maxJobs: agentProfile.maxJobs.optional(),
+});
+
+export const agentBody = z.object(agentProfile);
+
+export const wakeBody = z.object({
+  url: z.string(),
+  secret: z.string().optional(),
+  headers: z.array(z.object({ name: z.string(), value: z.string().optional() })).optional(),
+});
