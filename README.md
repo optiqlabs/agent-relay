@@ -66,4 +66,4 @@ Before committing, run `npm run typecheck`, `npm run lint` and `npm test`, in th
 
 ## License
 
-Free for personal and other noncommercial use, under the [PolyForm Noncommercial License 1.0.0](LICENSE). See [Licence and citation](docs/license.md) and [Contributing](docs/CONTRIBUTING.md).
+Free for personal and other noncommercial use, under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). See [Licence and citation](docs/license.md) and [Contributing](docs/CONTRIBUTING.md).

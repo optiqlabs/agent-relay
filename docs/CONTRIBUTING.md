@@ -45,4 +45,4 @@ Follow [Conventional Commits](https://www.conventionalcommits.org), such as `fix
 
 ## Licence of your contribution
 
-agentrelay is under the [PolyForm Noncommercial License 1.0.0](../LICENSE), which does not allow commercial use. By contributing, you agree that your work is shared under the same licence, and you confirm that you have the right to share it. If you include someone else's work, say so in the pull request and add its licence to [the third-party notices](third-party-notices.md).
+agentrelay is under the [PolyForm Noncommercial License 1.0.0](../LICENSE.md), which does not allow commercial use. By contributing, you agree that your work is shared under the same licence, and you confirm that you have the right to share it. If you include someone else's work, say so in the pull request and add its licence to [the third-party notices](third-party-notices.md).

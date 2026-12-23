@@ -4,9 +4,9 @@
 
 ## What you may do
 
-agentrelay is licensed under the [PolyForm Noncommercial License 1.0.0](../LICENSE). You may use, change and share it for personal projects, study, research and any other noncommercial purpose. Charities, schools, public research organizations and government institutions may use it too.
+agentrelay is licensed under the [PolyForm Noncommercial License 1.0.0](../LICENSE.md). You may use, change and share it for personal projects, study, research and any other noncommercial purpose. Charities, schools, public research organizations and government institutions may use it too.
 
-This is a summary. The [LICENSE](../LICENSE) file is what applies.
+This is a summary. The [LICENSE.md](../LICENSE.md) file is what applies.
 
 ## Commercial use
 
