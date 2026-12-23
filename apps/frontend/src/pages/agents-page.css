@@ -1,7 +1,0 @@
-.agents {
-  border-bottom: 1px solid var(--color-border);
-}
-
-.agents:empty {
-  display: none;
-}

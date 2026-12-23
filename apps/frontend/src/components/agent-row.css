@@ -1,0 +1,11 @@
+.agent__name .agent-logo {
+  font-size: 1.4286rem;
+}
+
+.agent__name.is-revoked .agent-logo {
+  opacity: 0.35;
+}
+
+.agent__problem {
+  font-weight: 500;
+}
