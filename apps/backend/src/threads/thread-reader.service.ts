@@ -13,18 +13,10 @@ import { messages } from '../database/collections.js';
 import { ActorType } from '../enums/actor-type.enum.js';
 import type { Actor } from '../interfaces/actor.interface.js';
 import type { MessageRecord } from '../interfaces/message-record.interface.js';
+import type { ReadRequest } from '../interfaces/read-request.interface.js';
+import type { RecordPage } from '../interfaces/record-page.interface.js';
 import { actorId } from '../utils/actor.util.js';
 import { requireThread } from './thread-access.js';
-
-export interface ReadRequest {
-  threadId: string;
-  /** The brief version the reader already holds. */
-  haveBriefVersion?: number | undefined;
-  /** Continues a long read after this message number. */
-  after?: number | undefined;
-  /** Pages back through older messages, including the reader's own. */
-  before?: number | undefined;
-}
 
 /** Returns what the reader has not acknowledged yet, so a crashed run loses nothing. */
 export async function readThread(db: Db, actor: Actor, request: ReadRequest): Promise<ThreadPage> {
@@ -49,11 +41,6 @@ export async function readThread(db: Db, actor: Actor, request: ReadRequest): Pr
     hasMore: page.hasMore,
     receipts,
   };
-}
-
-interface RecordPage {
-  records: MessageRecord[];
-  hasMore: boolean;
 }
 
 async function readNew(

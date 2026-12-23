@@ -1,11 +1,14 @@
 import { ErrorCode } from '@agentrelay/shared';
 import { ack } from '../acks/acks.service.js';
-import { claimThread, type ClaimRequest } from '../claims/claims.service.js';
+import { claimThread } from '../claims/claims.service.js';
 import { threads } from '../database/collections.js';
 import { RelayError } from '../errors/relay.error.js';
 import type { Actor, AgentActor } from '../interfaces/actor.interface.js';
+import type { ClaimRequest } from '../interfaces/claim-request.interface.js';
+import type { NewMessage } from '../interfaces/new-message.interface.js';
+import type { PostResult } from '../interfaces/post-result.interface.js';
 import type { WakeDependencies } from '../interfaces/wake-dependencies.interface.js';
-import { postMessage, type NewMessage, type PostResult } from '../messages/messages.service.js';
+import { postMessage } from '../messages/messages.service.js';
 import { continueThread } from '../threads/threads.service.js';
 import { closeDeliveries, wakeThread } from '../wake/wake.service.js';
 

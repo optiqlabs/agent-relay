@@ -7,19 +7,13 @@ import { agents, messages, threads } from '../database/collections.js';
 import { ActorType } from '../enums/actor-type.enum.js';
 import { RelayError } from '../errors/relay.error.js';
 import type { Actor } from '../interfaces/actor.interface.js';
+import type { NewThread } from '../interfaces/new-thread.interface.js';
 import type { ThreadRecord } from '../interfaces/thread-record.interface.js';
 import { lastSeq } from '../messages/last-seq.js';
 import { actorId } from '../utils/actor.util.js';
 import { newId } from '../utils/id.util.js';
 import { requireText } from '../utils/validation.util.js';
 import { withThreadLock } from './thread-lock.js';
-
-export interface NewThread {
-  title: string;
-  /** Becomes the first version of the brief. */
-  goal: string;
-  members: string[];
-}
 
 export async function openThread(
   db: Db,

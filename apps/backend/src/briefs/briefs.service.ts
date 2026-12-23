@@ -5,19 +5,13 @@ import { briefs, threads } from '../database/collections.js';
 import { ActorType } from '../enums/actor-type.enum.js';
 import { RelayError } from '../errors/relay.error.js';
 import type { Actor } from '../interfaces/actor.interface.js';
+import type { BriefUpdate } from '../interfaces/brief-update.interface.js';
 import type { ThreadRecord } from '../interfaces/thread-record.interface.js';
 import { requireThread } from '../threads/thread-access.js';
 import { actorId } from '../utils/actor.util.js';
 import { newId } from '../utils/id.util.js';
 import { isDuplicateKeyError } from '../utils/mongo-error.util.js';
 import { requireText } from '../utils/validation.util.js';
-
-export interface BriefUpdate {
-  threadId: string;
-  /** The version the author read. */
-  expectedVersion: number;
-  text: string;
-}
 
 export async function saveFirstBrief(
   db: Db,

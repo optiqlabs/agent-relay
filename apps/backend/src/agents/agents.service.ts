@@ -1,24 +1,15 @@
-import { ErrorCode, type AgentKind } from '@agentrelay/shared';
+import { ErrorCode } from '@agentrelay/shared';
 import type { Db } from 'mongodb';
 import { OWNER_ID } from '../constants/owner.js';
 import { agents } from '../database/collections.js';
 import { RelayError } from '../errors/relay.error.js';
+import type { AgentKey } from '../interfaces/agent-key.interface.js';
 import type { AgentRecord } from '../interfaces/agent-record.interface.js';
+import type { NewAgent } from '../interfaces/new-agent.interface.js';
 import { createAgentKey, encrypt, hashKey } from '../utils/crypto.util.js';
 import { isDuplicateKeyError } from '../utils/mongo-error.util.js';
 
 const NAME_PATTERN = /^[a-z0-9][a-z0-9-]{0,31}$/;
-
-export interface NewAgent {
-  name: string;
-  kind: AgentKind;
-}
-
-export interface AgentKey {
-  agentId: string;
-  /** Shown once. Only its hash is stored. */
-  key: string;
-}
 
 export async function createAgent(db: Db, { name, kind }: NewAgent): Promise<AgentKey> {
   if (!NAME_PATTERN.test(name) || name === OWNER_ID) {

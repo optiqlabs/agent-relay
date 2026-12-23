@@ -3,7 +3,7 @@ import { setWake } from '../src/agents/agents.service.js';
 import { claimThread } from '../src/claims/claims.service.js';
 import { deliveries } from '../src/database/collections.js';
 import type { Actor } from '../src/interfaces/actor.interface.js';
-import type { NewMessage } from '../src/messages/messages.service.js';
+import type { NewMessage } from '../src/interfaces/new-message.interface.js';
 import { RelayService } from '../src/relay/relay.service.js';
 import { readThread } from '../src/threads/thread-reader.service.js';
 import { sweep } from '../src/wake/wake-sweeper.js';

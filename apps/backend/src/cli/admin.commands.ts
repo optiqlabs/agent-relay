@@ -1,6 +1,5 @@
 import { parseArgs } from 'node:util';
 import { AgentKind, ErrorCode } from '@agentrelay/shared';
-import type { Db } from 'mongodb';
 import { createAgent, revokeAgent, rotateKey, setWake } from '../agents/agents.service.js';
 import { OWNER_ID } from '../constants/owner.js';
 import { agents, deliveries } from '../database/collections.js';
@@ -8,18 +7,11 @@ import { ActorType } from '../enums/actor-type.enum.js';
 import { DeliveryStatus } from '../enums/delivery-status.enum.js';
 import { RelayError } from '../errors/relay.error.js';
 import type { OwnerActor } from '../interfaces/actor.interface.js';
-import type { RelayService } from '../relay/relay.service.js';
+import type { CommandContext } from '../interfaces/command-context.interface.js';
 import { readThread } from '../threads/thread-reader.service.js';
 import { listInbox, openThread } from '../threads/threads.service.js';
 import { newId } from '../utils/id.util.js';
 import { printable } from '../utils/terminal.util.js';
-
-export interface CommandContext {
-  db: Db;
-  relay: RelayService;
-  masterKey: Buffer;
-  readSecret: () => Promise<string>;
-}
 
 type Command = (context: CommandContext, args: string[]) => Promise<string>;
 

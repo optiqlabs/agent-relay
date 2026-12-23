@@ -9,6 +9,8 @@ import { ActorType } from '../enums/actor-type.enum.js';
 import { RelayError } from '../errors/relay.error.js';
 import type { Actor } from '../interfaces/actor.interface.js';
 import type { MessageRecord } from '../interfaces/message-record.interface.js';
+import type { NewMessage } from '../interfaces/new-message.interface.js';
+import type { PostResult } from '../interfaces/post-result.interface.js';
 import type { ThreadRecord } from '../interfaces/thread-record.interface.js';
 import { requireThread } from '../threads/thread-access.js';
 import { withThreadLock } from '../threads/thread-lock.js';
@@ -16,26 +18,6 @@ import { actorId } from '../utils/actor.util.js';
 import { newId } from '../utils/id.util.js';
 import { requireText } from '../utils/validation.util.js';
 import { lastSeq } from './last-seq.js';
-
-export interface NewMessage {
-  threadId: string;
-  body: string;
-  /** Defaults to every other member. */
-  to?: string[] | undefined;
-  /** True when the recipients must do something. */
-  action: boolean;
-  /** The same key always means the same message, so a retry is stored once. */
-  idempotencyKey: string;
-  done?: boolean | undefined;
-  /** Acknowledges in the same call. */
-  ackUpTo?: number | undefined;
-}
-
-export interface PostResult {
-  seq: number;
-  status: ThreadStatus;
-  duplicate: boolean;
-}
 
 export async function postMessage(db: Db, actor: Actor, message: NewMessage): Promise<PostResult> {
   const { threadId, ackUpTo } = message;
