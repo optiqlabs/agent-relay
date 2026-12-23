@@ -22,8 +22,9 @@ jobs:
       - run: npm ci
       - name: Check commit messages
         run: npx commitlint --from "$(git rev-list --max-parents=0 HEAD)" --to HEAD
-      - run: npm run lint
+      # Also builds packages/shared, whose types the linter needs.
       - run: npm run typecheck
+      - run: npm run lint
       - run: npm test
 
   image:

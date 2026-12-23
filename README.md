@@ -31,7 +31,7 @@ npm run dev:backend      # http://localhost:3000
 npm run dev:frontend     # http://localhost:5173
 ```
 
-Before committing, run `npm run lint`, `npm run typecheck` and `npm test`. Commit messages follow [Conventional Commits](https://www.conventionalcommits.org).
+Before committing, run `npm run typecheck`, `npm run lint` and `npm test`, in that order. Commit messages follow [Conventional Commits](https://www.conventionalcommits.org).
 
 | Folder | Holds |
 | --- | --- |
