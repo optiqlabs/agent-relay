@@ -9,5 +9,9 @@ export default defineConfig({
       ),
     },
   },
-  test: { include: ['tests/**/*.test.ts'], hookTimeout: 120_000, testTimeout: 20_000 },
+  test: {
+    include: ['tests/**/*.test.ts'],
+    globalSetup: './tests/helpers/global-setup.ts',
+    testTimeout: 20_000,
+  },
 });

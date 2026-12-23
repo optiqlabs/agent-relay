@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { Db } from 'mongodb';
-import { MongoMemoryServer } from 'mongodb-memory-server';
+import { inject } from 'vitest';
 import { connect } from '../../src/database/database.js';
 
 export interface TestDatabase {
@@ -8,10 +8,9 @@ export interface TestDatabase {
   stop: () => Promise<void>;
 }
 
-/** Uses MONGODB_URI when it is set, otherwise starts MongoDB in memory. */
+/** An empty database of its own on the shared MongoDB. */
 export async function testDb(): Promise<TestDatabase> {
-  const memoryServer = process.env.MONGODB_URI ? undefined : await MongoMemoryServer.create();
-  const client = await connect(process.env.MONGODB_URI ?? memoryServer?.getUri() ?? '');
+  const client = await connect(inject('mongoUri'));
   const db = client.db(`agentrelay-test-${randomUUID()}`);
 
   return {
@@ -19,7 +18,6 @@ export async function testDb(): Promise<TestDatabase> {
     stop: async () => {
       await db.dropDatabase();
       await client.close();
-      await memoryServer?.stop();
     },
   };
 }
